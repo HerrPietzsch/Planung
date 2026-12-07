@@ -43,7 +43,7 @@ function drawFallbackMap(){
  names.west.forEach((v,i)=>drawRoomName(v,px(-16),py([-16,-8,0,8,16][i])));names.east.forEach((v,i)=>drawRoomName(v,px(16),py([-16,-8,0,8,16][i])));
  names.north.forEach((v,i)=>drawRoomName(v,px([-16,-8,0,8,16][i]),py(-16)));names.south.forEach((v,i)=>drawRoomName(v,px([-16,-8,0,8,16][i]),py(16)));
  ctx.strokeStyle='#5b6668';ctx.lineWidth=Math.max(1,scale*.08);for(const wall of walls){if(wall.level!==currentFloor)continue;ctx.strokeRect(px(wall.x-wall.hx),py(wall.z-wall.hz),wall.hx*2*scale,wall.hz*2*scale)}
- for(let i=0;i<=12;i++){rect(-10,4.2-i*.7,2.1,.55,'#737c7e');rect(-6.5,4.2-i*.7,2.1,.55,'#737c7e')}
+ for(let i=0;i<=12;i++){rect(-13.5,4.2-i*.7,2.1,.55,'#737c7e');rect(-10,4.2-i*.7,2.1,.55,'#737c7e')}
  objectives.forEach((o,i)=>{if(o.level!==currentFloor||objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.shadowColor='#ffad45';ctx.shadowBlur=12;ctx.arc(px(o.x),py(o.z),Math.max(6,scale*.45),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
  for(const npc of npcs){if(npc.level!==currentFloor)continue;ctx.beginPath();ctx.fillStyle='#628b91';ctx.arc(px(npc.root.position.x),py(npc.root.position.z),Math.max(5,scale*.32),0,Math.PI*2);ctx.fill();ctx.fillStyle='#17212b';ctx.font='bold '+Math.max(8,scale*.42)+'px Arial';ctx.fillText(npc.name,px(npc.root.position.x),py(npc.root.position.z)-scale*.45)}
  const x=px(player.position.x),y=py(player.position.z);ctx.save();ctx.translate(x,y);ctx.rotate(player.rotation.y);ctx.fillStyle='#e98735';ctx.strokeStyle='#17212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-scale*.48);ctx.lineTo(scale*.32,scale*.3);ctx.lineTo(0,scale*.18);ctx.lineTo(-scale*.32,scale*.3);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()
@@ -114,12 +114,12 @@ for(let level=0;level<3;level++){
 // Zwei gegenläufige Treppenläufe verbinden EG, 1. OG und 2. OG. Karsten steigt über die Stufen.
 for(let i=0;i<=12;i++){
  const y1=.08+i*(FLOOR_HEIGHT/12),z1=4.2-i*.7;
- const step1=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step1.position.set(-10,y1,z1);step1.castShadow=true;step1.receiveShadow=true;scene.add(step1);
+ const step1=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step1.position.set(-13.5,y1,z1);step1.castShadow=true;step1.receiveShadow=true;scene.add(step1);
  const y2=FLOOR_HEIGHT+.08+i*(FLOOR_HEIGHT/12),z2=-4.2+i*.7;
- const step2=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step2.position.set(-6.5,y2,z2);step2.castShadow=true;step2.receiveShadow=true;scene.add(step2)
+ const step2=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step2.position.set(-10,y2,z2);step2.castShadow=true;step2.receiveShadow=true;scene.add(step2)
 }
 // Das Mixamo-Rig des Spielers erhält eine prozedurale Idle-, Lauf- und Sprintpose.
-const player=new THREE.Group();scene.add(player);player.position.set(0,0,10.5);
+const player=new THREE.Group();scene.add(player);player.position.set(-23,0,14);
 let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
 function makeRig(model){
  const names=['Hips','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm'];
@@ -155,20 +155,20 @@ function makeNpc(name,x,level,z,dialogue,patrol=null){
  const root=new THREE.Group(),y=level*FLOOR_HEIGHT;root.position.set(x,y,z);levelGroups[level].add(root);
  npcs.push({root,name,dialogue,patrol,level,origin:{x,y,z},phase:Math.random()*6.28,model:null,mixer:null,idleAction:null,walkAction:null});
 }
-makeNpc('Mika',0,0,5,'Mika: „Die Kunst- und Musikräume liegen im Erdgeschossflügel.“');
-makeNpc('Jule',10,1,1,'Jule: „Im ersten Obergeschoss findest du Physik, Informatik und die Küche.“');
-makeNpc('Ben',0,2,-10,'Ben: „Der Schulclub ist oben im zweiten Obergeschoss.“');
-makeNpc('Leonie',-10,2,0,'Leonie: „Die Treppe führt über den Innenhof zum nächsten Stockwerk.“',{zMin:-3,zMax:3,speed:.55});
+makeNpc('Mika',-13.5,0,1,'Mika: „Die Kunst- und Musikräume liegen im Erdgeschossflügel.“');
+makeNpc('Jule',0,1,-13.5,'Jule: „Im ersten Obergeschoss findest du Physik, Informatik und die Küche.“');
+makeNpc('Ben',13.5,2,0,'Ben: „Der Schulclub ist oben im zweiten Obergeschoss.“');
+makeNpc('Leonie',-13.5,2,0,'Leonie: „Die Treppe führt über den Innenhof zum nächsten Stockwerk.“',{zMin:-8,zMax:8,speed:.55});
 
 // Objectives in classroom bays.
 const objectives=[
- {level:0,x:0,z:16,subject:'CHEMIE',q:'Welches Teilchen hat die Formel H₂O?',answers:['Wasser','Sauerstoff','Kohlenstoffdioxid'],correct:0},
- {level:1,x:-16,z:0,subject:'PHYSIK',q:'In welcher Einheit wird elektrische Spannung gemessen?',answers:['Volt','Watt','Newton'],correct:0},
- {level:2,x:-8,z:-16,subject:'DEUTSCH',q:'Welche Wortart ist „laufen“?',answers:['Verb','Substantiv','Adjektiv'],correct:0}
+ {level:0,x:0,z:17.2,subject:'CHEMIE',q:'Welches Teilchen hat die Formel H₂O?',answers:['Wasser','Sauerstoff','Kohlenstoffdioxid'],correct:0},
+ {level:1,x:-17,z:-10,subject:'PHYSIK',q:'In welcher Einheit wird elektrische Spannung gemessen?',answers:['Volt','Watt','Newton'],correct:0},
+ {level:2,x:17,z:0,subject:'DEUTSCH',q:'Welche Wortart ist „laufen“?',answers:['Verb','Substantiv','Adjektiv'],correct:0}
 ];
 const objectiveMeshes=[];objectives.forEach((o,i)=>{const fy=o.level*FLOOR_HEIGHT,group=new THREE.Group();group.position.set(o.x,fy+.1,o.z);levelGroups[o.level].add(group);const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.16,24),mat(0x435052));base.position.y=.08;group.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0xffa43f,emissive:0xd45c18,emissiveIntensity:1.6,roughness:.3}));orb.position.y=1.25;group.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,8,36),new THREE.MeshBasicMaterial({color:0xffb24f}));ring.rotation.x=Math.PI/2;ring.position.y=.22;group.add(ring);box('Aufgabenschild',o.x,fy+.82,o.z-.65,1.65,.52,.12,chalk,false,o.level);label(o.subject,o.x,fy+1.95,o.z-.75,0x20303a,o.level);objectiveMeshes.push({group,orb,done:false})});
 // Exit marker (inactive until all tasks are solved).
-const exit=new THREE.Group();exit.position.set(0,0,19);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
+const exit=new THREE.Group();exit.position.set(-23,0,14);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
 const keys={};let started=false,quizOpen=false,completed=0,lastTime=0,toastTimer=0,currentFloor=0;levelGroups.forEach((g,i)=>g.visible=i===0);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus()};
@@ -178,11 +178,11 @@ function interact(){const n=nearest();if(!n){showToast('Hier gibt es gerade nich
 function openQuiz(i){quizOpen=true;const o=objectives[i];document.querySelector('#subject').textContent=o.subject;document.querySelector('#question').textContent=o.q;document.querySelector('#result').textContent='';document.querySelector('#closeQuiz').classList.add('hidden');const list=document.querySelector('#answers');list.innerHTML='';o.answers.forEach((a,j)=>{const b=document.createElement('button');b.className='answer';b.textContent='ABC'[j]+'  '+a;b.onclick=()=>{if(j===o.correct){document.querySelector('#result').textContent='Richtig! Aufgabe erledigt.';document.querySelector('#result').style.color='#3d7548';objectiveMeshes[i].done=true;objectiveMeshes[i].orb.material.color.set(0x65b983);objectiveMeshes[i].orb.material.emissive.set(0x237742);completed++;updateProgress();[...list.children].forEach(x=>x.disabled=true);document.querySelector('#closeQuiz').classList.remove('hidden')}else{document.querySelector('#result').textContent='Noch nicht. Versuch es noch einmal.';document.querySelector('#result').style.color='#a53a35'}};list.appendChild(b)});document.querySelector('#quiz').style.display='grid'}
 document.querySelector('#closeQuiz').onclick=()=>{document.querySelector('#quiz').style.display='none';quizOpen=false};
 function updateProgress(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('done',i<completed));document.querySelector('#taskline').textContent=completed===3?'Alle Aufgaben erledigt – zum Ausgang!':`${completed} von 3 Aufgaben erledigt`}
-function blocked(x,z){if(Math.abs(x)>19.45||z>21.5||z<-20.5)return true;for(const w of walls){if(Math.abs(x-w.x)<w.hx+.35&&Math.abs(z-w.z)<w.hz+.35)return true}return false}
+function blocked(x,z){if(Math.abs(x)>26.9||Math.abs(z)>26.9)return true;for(const w of walls){if(Math.abs(x-w.x)<w.hx+.35&&Math.abs(z-w.z)<w.hz+.35)return true}return false}
 function updateElevation(){
  let height=null;const x=player.position.x,z=player.position.z;
- if(Math.abs(x+10)<1.35&&z>=-4.4&&z<=4.4)height=Math.max(0,Math.min(FLOOR_HEIGHT,(4.2-z)/8.4*FLOOR_HEIGHT));
- else if(Math.abs(x+6.5)<1.35&&z>=-4.4&&z<=4.4)height=FLOOR_HEIGHT+Math.max(0,Math.min(FLOOR_HEIGHT,(4.2-z)/8.4*FLOOR_HEIGHT));
+ if(Math.abs(x+13.5)<1.35&&z>=-4.4&&z<=4.4)height=Math.max(0,Math.min(FLOOR_HEIGHT,(4.2-z)/8.4*FLOOR_HEIGHT));
+ else if(Math.abs(x+10)<1.35&&z>=-4.4&&z<=4.4)height=FLOOR_HEIGHT+Math.max(0,Math.min(FLOOR_HEIGHT,(4.2-z)/8.4*FLOOR_HEIGHT));
  player.position.y=height===null?currentFloor*FLOOR_HEIGHT:height;
  const next=Math.max(0,Math.min(2,Math.round(player.position.y/FLOOR_HEIGHT)));
  if(next!==currentFloor){currentFloor=next;document.querySelector('#floorLabel').textContent=['ERDGESCHOSS','1. OBERGESCHOSS','2. OBERGESCHOSS'][currentFloor];levelGroups.forEach((g,i)=>g.visible=i===currentFloor)}
