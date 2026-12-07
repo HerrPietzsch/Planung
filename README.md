@@ -7,3 +7,7 @@ Eine GitHub-Pages-Website zum Sammeln und Ordnen von Unterrichtsplanungen nach F
 - **Vollständig abgelegte Planung:** Geschichte, Jahrgang 12, 7. Dezember 2026 – „Geschichtskultur, Erinnerung und Identität“
 
 Detailplanungen enthalten Lernziele, Verlaufsplanung, konkrete Arbeitsaufträge, Materialien und Erwartungshorizonte.
+
+## GitHub Pages einmalig aktivieren
+
+Die Website-Dateien und der Veröffentlichungsworkflow sind vorbereitet. Öffne im Repository **Settings → Pages** und wähle unter **Build and deployment → Source** die Option **GitHub Actions**. Danach kann der Workflow `Publish Planungsarchiv to GitHub Pages` aus dem Reiter **Actions** gestartet oder erneut ausgeführt werden. GitHub Pages benötigt diese Quellenauswahl in den Repository-Einstellungen.
