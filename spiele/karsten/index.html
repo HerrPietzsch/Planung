@@ -30,20 +30,22 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d1d0);scene.f
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,120);
 let renderer, fallback2D=false, fallbackCtx=null;
 function drawFallbackMap(){
- const canvas=renderer.domElement,ctx=fallbackCtx,w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#a8aeaa';ctx.fillRect(0,0,w,h);
- const scale=Math.min(w/27,h/25),cx=player.position.x,cz=player.position.z;
- const px=x=>w/2+(x-cx)*scale,py=z=>h*.53+(z-cz)*scale;
+ const canvas=renderer.domElement,ctx=fallbackCtx,w=canvas.width,h=canvas.height,scale=Math.min((w-60)/44,(h-60)/44);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#9da6a1';ctx.fillRect(0,0,w,h);
+ const px=x=>w/2+x*scale,py=z=>h/2+z*scale;
  const rect=(x,z,ww,dd,color)=>{ctx.fillStyle=color;ctx.fillRect(px(x-ww/2),py(z-dd/2),ww*scale,dd*scale)};
- rect(0,0,24,40,'#d0cec6');rect(0,-29,24,18,'#d0cec6');
- for(const x of [-7,7]){rect(x,0,8,40,'#c4c7c3');rect(x,-29,8,18,'#c4c7c3')}
- ctx.strokeStyle='#4b5557';ctx.lineWidth=Math.max(2,scale*.16);
- for(const wall of walls){ctx.strokeRect(px(wall.x-wall.hx),py(wall.z-wall.hz),wall.hx*2*scale,wall.hz*2*scale)}
- for(const z of [-9,0,9,-25,-32])for(const x of [-8.7,-6.2,6.2,8.7])rect(x,z-1.5,1.35,.72,'#987b56');
- for(let i=0;i<10;i++)rect(0,-18.7-i*.42,2.2,.56,'#70797b');
- if(currentFloor===0){objectives.forEach((o,i)=>{if(objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.shadowColor='#ffad45';ctx.shadowBlur=15;ctx.arc(px(o.x),py(o.z),Math.max(7,scale*.48),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#17212b';ctx.font=Math.max(11,scale*.55)+'px Arial';ctx.textAlign='center';ctx.fillText(o.subject,px(o.x),py(o.z)-scale*.7)})}
- for(const npc of npcs){if((npc.origin.y>0?1:0)!==currentFloor)continue;ctx.beginPath();ctx.fillStyle='#628b91';ctx.arc(px(npc.root.position.x),py(npc.root.position.z),Math.max(7,scale*.32),0,Math.PI*2);ctx.fill();ctx.fillStyle='#17212b';ctx.font='bold '+Math.max(10,scale*.42)+'px Arial';ctx.textAlign='center';ctx.fillText(npc.name,px(npc.root.position.x),py(npc.root.position.z)-scale*.45)}
- const x=w/2,y=h*.53;ctx.save();ctx.translate(x,y);ctx.rotate(player.rotation.y);ctx.fillStyle='#e98735';ctx.strokeStyle='#17212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-scale*.48);ctx.lineTo(scale*.32,scale*.3);ctx.lineTo(0,scale*.18);ctx.lineTo(-scale*.32,scale*.3);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ // Schematischer U-Grundriss nach den drei Geschossplänen: vier Flügel um Innenhof und Rundflur.
+ rect(0,0,24,24,'#b9bdb8');rect(-16,0,8,40,'#c6c5bd');rect(16,0,8,40,'#c6c5bd');rect(0,-16,40,8,'#c6c5bd');rect(0,16,40,8,'#c6c5bd');rect(0,0,16,16,'#899891');
+ for(const z of [-16,-8,0,8,16]){ctx.strokeStyle='#4b5557';ctx.lineWidth=2;ctx.strokeRect(px(-19.8),py(z-3.4),7.6*scale,6.8*scale);ctx.strokeRect(px(12.2),py(z-3.4),7.6*scale,6.8*scale)}
+ for(const x of [-16,-8,0,8,16]){ctx.strokeStyle='#4b5557';ctx.strokeRect(px(x-3.8),py(-19.4),7.6*scale,6.8*scale);ctx.strokeRect(px(x-3.8),py(12.6),7.6*scale,6.8*scale)}
+ const names=floorPlan[currentFloor];ctx.fillStyle='#27343a';ctx.font='bold '+Math.max(8,scale*.48)+'px Arial';ctx.textAlign='center';
+ names.west.forEach((v,i)=>ctx.fillText(v,px(-16),py([-16,-8,0,8,16][i])));names.east.forEach((v,i)=>ctx.fillText(v,px(16),py([-16,-8,0,8,16][i])));
+ names.north.forEach((v,i)=>ctx.fillText(v,px([-16,-8,0,8,16][i]),py(-16)));names.south.forEach((v,i)=>ctx.fillText(v,px([-16,-8,0,8,16][i]),py(16)));
+ ctx.strokeStyle='#5b6668';ctx.lineWidth=Math.max(1,scale*.08);for(const wall of walls){if(wall.level!==currentFloor)continue;ctx.strokeRect(px(wall.x-wall.hx),py(wall.z-wall.hz),wall.hx*2*scale,wall.hz*2*scale)}
+ for(let i=0;i<=12;i++){rect(-10,4.2-i*.7,2.1,.55,'#737c7e');rect(-6.5,4.2-i*.7,2.1,.55,'#737c7e')}
+ objectives.forEach((o,i)=>{if(o.level!==currentFloor||objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.shadowColor='#ffad45';ctx.shadowBlur=12;ctx.arc(px(o.x),py(o.z),Math.max(6,scale*.45),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
+ for(const npc of npcs){if(npc.level!==currentFloor)continue;ctx.beginPath();ctx.fillStyle='#628b91';ctx.arc(px(npc.root.position.x),py(npc.root.position.z),Math.max(5,scale*.32),0,Math.PI*2);ctx.fill();ctx.fillStyle='#17212b';ctx.font='bold '+Math.max(8,scale*.42)+'px Arial';ctx.fillText(npc.name,px(npc.root.position.x),py(npc.root.position.z)-scale*.45)}
+ const x=px(player.position.x),y=py(player.position.z);ctx.save();ctx.translate(x,y);ctx.rotate(player.rotation.y);ctx.fillStyle='#e98735';ctx.strokeStyle='#17212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-scale*.48);ctx.lineTo(scale*.32,scale*.3);ctx.lineTo(0,scale*.18);ctx.lineTo(-scale*.32,scale*.3);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()
 }
 try{
  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
