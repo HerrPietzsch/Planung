@@ -15,7 +15,7 @@
  <div class="topbar"><div class="brand">KARSTEN<small>SCHULMISSION · GDP</small></div><div class="mission">Finde die drei Aufgaben<span id="taskline">Noch keine Aufgabe erledigt</span></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> laufen<br><span class="key">E</span> interagieren · <span class="key">SHIFT</span> sprinten</div></div>
  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="floorlabel" id="floorLabel">ERDGESCHOSS</div><div id="hint"></div><div id="toast"></div>
 </div>
-<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben warten noch im Schulgebäude. Finde die leuchtenden Stationen, sprich mit den Mitschülern und nutze die Treppe zum Obergeschoss. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben, Gespräche und Treppe · <b>Shift</b> zum Rennen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
+<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
 <div id="quiz"><div class="card"><div class="tag" id="subject">AUFGABE</div><h2 id="question" style="font-size:28px;line-height:1.08;margin:0 0 16px"></h2><div class="answers" id="answers"></div><div class="result" id="result"></div><button id="closeQuiz" class="btn hidden" style="margin-top:12px">Weiterlaufen</button></div></div>
 <div class="loading" id="loading">Karsten wird geladen …</div>
 <script type="importmap">
@@ -192,17 +192,16 @@ function updateElevation(){
 }
 const cameraOffset=new THREE.Vector3(11,14,16);
 function frame(t){
- requestAnimationFrame(frame);const dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;
- if(mixer)mixer.update(dt);
+ requestAnimationFrame(frame);const dt=Math.min(.04,(t-lastTime)/1000||.016);lastTime=t;if(mixer)mixer.update(dt);
  objectiveMeshes.forEach((o,i)=>{o.group.rotation.y+=dt*.35;o.orb.position.y=1.24+Math.sin(t*.0025+i)*.15});
+ let playerMode='idle';
  if(!quizOpen&&started){
   let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;
-  const len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;const speed=keys.shift?5.8:3.3;const nx=player.position.x+dx*speed*dt,nz=player.position.z+dz*speed*dt;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(dx,dz);
-   if(mixer){const move=keys.shift&&runAction?runAction:walkAction;if(move){if(activeAction!==move){if(activeAction)activeAction.fadeOut(.18);move.reset().fadeIn(.18).play();activeAction=move}else{move.paused=false;if(!move.isRunning())move.play()}move.timeScale=keys.shift&&runAction?1.12:1}}
-  }else if(mixer&&idleAction&&activeAction!==idleAction){if(activeAction)activeAction.fadeOut(.2);idleAction.reset().fadeIn(.2).play();activeAction=idleAction}
+  const len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;playerMode=keys.shift?'run':'walk';const speed=keys.shift?5.8:3.3,nx=player.position.x+dx*speed*dt,nz=player.position.z+dz*speed*dt;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(dx,dz)}
   updateElevation();
  }
- npcs.forEach(npc=>{if(npc.mixer)npc.mixer.update(dt);if(npc.patrol){npc.root.position.z+=npc.patrol.speed*dt*(npc.root.userData.dir||1);if(npc.root.position.z>npc.patrol.zMax){npc.root.position.z=npc.patrol.zMax;npc.root.userData.dir=-1}if(npc.root.position.z<npc.patrol.zMin){npc.root.position.z=npc.patrol.zMin;npc.root.userData.dir=1}npc.root.rotation.y=npc.root.userData.dir>0?Math.PI:0;if(npc.walkAction){npc.walkAction.paused=false;if(!npc.walkAction.isRunning())npc.walkAction.play()}}else if(!npc.idleAction&&npc.model)npc.model.position.y=Math.sin(t*.0016+npc.phase)*.035});
+ if(!jumping)poseRig(playerRig,playerMode,t*.001);
+ npcs.forEach(npc=>{if(npc.patrol){npc.root.position.z+=npc.patrol.speed*dt*(npc.root.userData.dir||1);if(npc.root.position.z>npc.patrol.zMax){npc.root.position.z=npc.patrol.zMax;npc.root.userData.dir=-1}if(npc.root.position.z<npc.patrol.zMin){npc.root.position.z=npc.patrol.zMin;npc.root.userData.dir=1}npc.root.rotation.y=npc.root.userData.dir>0?Math.PI:0;poseRig(npc.rig,'walk',t*.001,npc.phase)}else poseRig(npc.rig,'idle',t*.001,npc.phase)});
  const target=new THREE.Vector3(player.position.x,1.1+player.position.y,player.position.z),desired=target.clone().add(cameraOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  const n=nearest(),hint=document.querySelector('#hint');if(started&&!quizOpen&&n){hint.style.display='block';hint.textContent=n.type==='exit'?'E  ·  Ausgang benutzen':n.type==='npc'?'E  ·  mit '+n.npc.name+' sprechen':'E  ·  '+objectives[n.index].subject+'-Aufgabe starten'}else hint.style.display='none';
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){document.querySelector('#toast').style.opacity=0;document.querySelector('#toast').style.transform='translate(-50%,-10px)'}}
