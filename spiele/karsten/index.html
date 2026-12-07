@@ -121,14 +121,35 @@ for(let i=0;i<=12;i++){
  const y2=FLOOR_HEIGHT+.08+i*(FLOOR_HEIGHT/12),z2=-4.2+i*.7;
  const step2=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step2.position.set(-6.5,y2,z2);step2.castShadow=true;step2.receiveShadow=true;scene.add(step2)
 }
-// Player model, loaded from the uploaded FBX converted to glTF binary (four animation clips).
-const player=new THREE.Group();scene.add(player);player.position.set(0,0,10.5);let mixer=null,idleAction=null,walkAction=null,runAction=null,activeAction=null,modelReady=false;
+// Das Mixamo-Rig des Spielers erhält eine prozedurale Idle-, Lauf- und Sprintpose.
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,10.5);
+let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
+function makeRig(model){
+ const names=['Hips','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm'];
+ const bones={};for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,rot:bone.rotation.clone(),pos:bone.position.clone()}}
+ return{model,bones,baseY:model.position.y}
+}
+function poseRig(rig,mode,time,phase=0){
+ if(!rig)return;const moving=mode==='walk'||mode==='run',running=mode==='run',rate=running?13:8,amp=running?.78:.48,swing=moving?Math.sin(time*rate+phase):Math.sin(time*1.6+phase)*.025;
+ for(const item of Object.values(rig.bones)){item.bone.rotation.copy(item.rot);item.bone.position.copy(item.pos)}
+ const b=rig.bones;
+ if(b.LeftUpLeg)b.LeftUpLeg.bone.rotation.x=b.LeftUpLeg.rot.x+swing*amp;
+ if(b.RightUpLeg)b.RightUpLeg.bone.rotation.x=b.RightUpLeg.rot.x-swing*amp;
+ if(b.LeftLeg)b.LeftLeg.bone.rotation.x=b.LeftLeg.rot.x+Math.max(0,-swing)*.75;
+ if(b.RightLeg)b.RightLeg.bone.rotation.x=b.RightLeg.rot.x+Math.max(0,swing)*.75;
+ if(b.LeftArm){b.LeftArm.bone.rotation.z=b.LeftArm.rot.z+.85+(moving?-swing*.18:0);b.LeftArm.bone.rotation.x=b.LeftArm.rot.x+swing*.32}
+ if(b.RightArm){b.RightArm.bone.rotation.z=b.RightArm.rot.z-.85+(moving?-swing*.18:0);b.RightArm.bone.rotation.x=b.RightArm.rot.x-swing*.32}
+ if(b.LeftForeArm)b.LeftForeArm.bone.rotation.x=b.LeftForeArm.rot.x-.12+(moving?Math.max(0,-swing)*.18:0);
+ if(b.RightForeArm)b.RightForeArm.bone.rotation.x=b.RightForeArm.rot.x-.12+(moving?Math.max(0,swing)*.18:0);
+ if(b.Hips)b.Hips.bone.position.y=b.Hips.pos.y+(moving?Math.abs(Math.sin(time*rate*2+phase))*(running?.075:.045):Math.sin(time*1.6+phase)*.018);
+}
 new GLTFLoader().load('./assets/karsten.glb',g=>{
  const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);
- mixer=new THREE.AnimationMixer(model);const idleClip=g.animations.find(a=>/idle|stand|breath/i.test(a.name)),walkClip=g.animations.find(a=>/walk/i.test(a.name)),runClip=g.animations.find(a=>/run/i.test(a.name));
- if(idleClip){idleAction=mixer.clipAction(idleClip);idleAction.play();activeAction=idleAction}
- if(walkClip)walkAction=mixer.clipAction(walkClip);if(runClip)runAction=mixer.clipAction(runClip);
- npcs.forEach(npc=>{const copy=cloneSkeleton(model);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});npc.root.add(copy);npc.model=copy;npc.mixer=new THREE.AnimationMixer(copy);if(idleClip){npc.idleAction=npc.mixer.clipAction(idleClip);npc.idleAction.play()}if(walkClip)npc.walkAction=npc.mixer.clipAction(walkClip)});
+ mixer=new THREE.AnimationMixer(model);playerRig=makeRig(model);
+ const jumpClip=g.animations.find(a=>/spring|jump|hop/i.test(a.name));
+ if(jumpClip){jumpAction=mixer.clipAction(jumpClip);jumpAction.setLoop(THREE.LoopOnce,1);jumpAction.clampWhenFinished=true;mixer.addEventListener('finished',e=>{if(e.action===jumpAction){jumping=false;jumpAction.stop()}})}
+ // Die Mitschüler bekommen Klone desselben Modells und damit dieselbe Formensprache.
+ npcs.forEach(npc=>{const copy=cloneSkeleton(model);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});npc.root.add(copy);npc.model=copy;npc.rig=makeRig(copy);npc.mixer=new THREE.AnimationMixer(copy)});
  modelReady=true;if(fallback2D){document.querySelector('#loading').textContent='2D-Karte aktiv · Steuerung wie angezeigt'}else{document.querySelector('#loading').style.display='none'}
 },undefined,e=>{document.querySelector('#loading').textContent='Modell konnte nicht geladen werden – assets/karsten.glb prüfen';console.error(e)});
 // NPCs sind geklonte, geriggte Karsten-Modelle mit denselben Lauf-/Idle-Clips.
@@ -152,7 +173,7 @@ const objectiveMeshes=[];objectives.forEach((o,i)=>{const fy=o.level*FLOOR_HEIGH
 // Exit marker (inactive until all tasks are solved).
 const exit=new THREE.Group();exit.position.set(0,0,19);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
 const keys={};let started=false,quizOpen=false,completed=0,lastTime=0,toastTimer=0,currentFloor=0;levelGroups.forEach((g,i)=>g.visible=i===0);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus()};
 function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;el.style.transform='translate(-50%,0)';toastTimer=2.2}
 function nearest(){let best=null,dist=2.5;for(let i=0;i<objectives.length;i++){if(objectiveMeshes[i].done||objectives[i].level!==currentFloor)continue;const o=objectives[i],d=Math.hypot(player.position.x-o.x,player.position.z-o.z);if(d<dist){best={type:'task',index:i};dist=d}}if(currentFloor===0){const d=Math.hypot(player.position.x-exit.position.x,player.position.z-exit.position.z);if(d<2.1&&completed===3)best={type:'exit'}}for(const npc of npcs){if(npc.level!==currentFloor)continue;const d=Math.hypot(player.position.x-npc.root.position.x,player.position.z-npc.root.position.z);if(d<1.8&&d<dist){best={type:'npc',npc};dist=d}}return best}
