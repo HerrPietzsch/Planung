@@ -27,7 +27,31 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d1d0);scene.fog=new THREE.Fog(0xc8d1d0,40,92);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,120);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+let renderer, fallback2D=false, fallbackCtx=null;
+function drawFallbackMap(){
+ const canvas=renderer.domElement,ctx=fallbackCtx,w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#a8aeaa';ctx.fillRect(0,0,w,h);
+ const scale=Math.min(w/27,h/25),cx=player.position.x,cz=player.position.z;
+ const px=x=>w/2+(x-cx)*scale,py=z=>h*.53+(z-cz)*scale;
+ const rect=(x,z,ww,dd,color)=>{ctx.fillStyle=color;ctx.fillRect(px(x-ww/2),py(z-dd/2),ww*scale,dd*scale)};
+ rect(0,0,24,40,'#d0cec6');rect(0,-29,24,18,'#d0cec6');
+ for(const x of [-7,7]){rect(x,0,8,40,'#c4c7c3');rect(x,-29,8,18,'#c4c7c3')}
+ ctx.strokeStyle='#4b5557';ctx.lineWidth=Math.max(2,scale*.16);
+ for(const wall of walls){ctx.strokeRect(px(wall.x-wall.hx),py(wall.z-wall.hz),wall.hx*2*scale,wall.hz*2*scale)}
+ for(const z of [-9,0,9,-25,-32])for(const x of [-8.7,-6.2,6.2,8.7])rect(x,z-1.5,1.35,.72,'#987b56');
+ for(let i=0;i<10;i++)rect(0,-18.7-i*.42,2.2,.56,'#70797b');
+ if(currentFloor===0){objectives.forEach((o,i)=>{if(objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.shadowColor='#ffad45';ctx.shadowBlur=15;ctx.arc(px(o.x),py(o.z),Math.max(7,scale*.48),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#17212b';ctx.font=Math.max(11,scale*.55)+'px Arial';ctx.textAlign='center';ctx.fillText(o.subject,px(o.x),py(o.z)-scale*.7)})}
+ for(const npc of npcs){if((npc.origin.y>0?1:0)!==currentFloor)continue;ctx.beginPath();ctx.fillStyle='#628b91';ctx.arc(px(npc.root.position.x),py(npc.root.position.z),Math.max(7,scale*.32),0,Math.PI*2);ctx.fill();ctx.fillStyle='#17212b';ctx.font='bold '+Math.max(10,scale*.42)+'px Arial';ctx.textAlign='center';ctx.fillText(npc.name,px(npc.root.position.x),py(npc.root.position.z)-scale*.45)}
+ const x=w/2,y=h*.53;ctx.save();ctx.translate(x,y);ctx.rotate(player.rotation.y);ctx.fillStyle='#e98735';ctx.strokeStyle='#17212b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-scale*.48);ctx.lineTo(scale*.32,scale*.3);ctx.lineTo(0,scale*.18);ctx.lineTo(-scale*.32,scale*.3);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+}catch(error){
+ fallback2D=true;const canvas=document.createElement('canvas');canvas.tabIndex=0;canvas.setAttribute('aria-label','Schulkarte in 2D');canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block';document.body.appendChild(canvas);fallbackCtx=canvas.getContext('2d');
+ renderer={domElement:canvas,shadowMap:{},setPixelRatio(){},setSize(w,h){canvas.width=w;canvas.height=h},render:drawFallbackMap};
+ const loadNote=document.querySelector('#loading');loadNote.textContent='2D-Karte aktiv · 3D-Beschleunigung nicht verfügbar';loadNote.style.display='block';
+ console.warn('WebGL nicht verfügbar; 2D-Kartenansicht aktiv.',error);
+}
 scene.add(new THREE.HemisphereLight(0xf5f2e9,0x697176,2.1));const sun=new THREE.DirectionalLight(0xffefd7,2.3);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
 const mat=(color,rough=.88)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const concrete=mat(0x929797), concrete2=mat(0x777e80), floorMat=mat(0xc6c5bd), tile=mat(0xb7bbb8), dark=mat(0x3c474b), glass=new THREE.MeshStandardMaterial({color:0x8db5b8,roughness:.24,metalness:.1,transparent:true,opacity:.66}), wood=mat(0x997953), orange=mat(0xef9946), chalk=mat(0xeee9db), teal=mat(0x5c8587);
@@ -57,7 +81,7 @@ function label(text,x,y,z,color=0x20303a){const c=document.createElement('canvas
 label('RAUM 108',-3.23,2.5,9);label('RAUM 204',3.23,2.5,0);label('RAUM 115',-3.23,2.5,-9);label('RAUM 301',-3.23,2.5,-25);label('RAUM 302',3.23,2.5,-32);label('AUSGANG',0,2.7,19.7,0x496b4f);
 // Player model, loaded from the uploaded FBX converted to glTF binary (four animation clips).
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,16);let mixer=null,idleAction=null,walkAction=null,runAction=null,activeAction=null,modelReady=false;
-new GLTFLoader().load('./assets/karsten.glb',g=>{const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);mixer=new THREE.AnimationMixer(model);const idle=g.animations.find(a=>/idle|stand|breath/i.test(a.name));const walk=g.animations.find(a=>/walk/i.test(a.name));const run=g.animations.find(a=>/run/i.test(a.name));if(idle){idleAction=mixer.clipAction(idle);idleAction.play();activeAction=idleAction}if(walk)walkAction=mixer.clipAction(walk);if(run)runAction=mixer.clipAction(run);modelReady=true;document.querySelector('#loading').style.display='none'},undefined,e=>{document.querySelector('#loading').textContent='Modell konnte nicht geladen werden – assets/karsten.glb prüfen';console.error(e)});
+new GLTFLoader().load('./assets/karsten.glb',g=>{const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);mixer=new THREE.AnimationMixer(model);const idle=g.animations.find(a=>/idle|stand|breath/i.test(a.name));const walk=g.animations.find(a=>/walk/i.test(a.name));const run=g.animations.find(a=>/run/i.test(a.name));if(idle){idleAction=mixer.clipAction(idle);idleAction.play();activeAction=idleAction}if(walk)walkAction=mixer.clipAction(walk);if(run)runAction=mixer.clipAction(run);modelReady=true;if(fallback2D){document.querySelector('#loading').textContent='2D-Karte aktiv · Steuerung wie angezeigt'}else{document.querySelector('#loading').style.display='none'}},undefined,e=>{document.querySelector('#loading').textContent='Modell konnte nicht geladen werden – assets/karsten.glb prüfen';console.error(e)});
 // Obergeschoss über dem neuen Nordtrakt mit eigenem Flur und Klassenräumen.
 const upperFloorMat=new THREE.MeshStandardMaterial({color:0xc6c5bd,roughness:.92,transparent:true,opacity:.72,depthWrite:false});
 box('upper corridor floor',0,4.15,-29,6,.18,18,upperFloorMat);box('upper west floor',-7,4.15,-29,8,.18,18,upperFloorMat);box('upper east floor',7,4.15,-29,8,.18,18,upperFloorMat);
