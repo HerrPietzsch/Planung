@@ -12,10 +12,10 @@
 </head>
 <body>
 <div id="hud">
- <div class="topbar"><div class="brand">KARSTEN<small>SCHULMISSION · GDP</small></div><div class="mission">Finde die drei Aufgaben<span id="taskline">Noch keine Aufgabe erledigt</span></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> laufen<br><span class="key">E</span> interagieren · <span class="key">SHIFT</span> sprinten</div></div>
+ <div class="topbar"><div class="brand">KARSTEN<small>SCHULMISSION · GDP</small></div><div class="mission">Finde die drei Aufgaben<span id="taskline">Noch keine Aufgabe erledigt</span></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> laufen<br><span class="key">E</span> interagieren · <span class="key">SHIFT</span> sprinten · <span class="key">SPACE</span> springen</div></div>
  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="floorlabel" id="floorLabel">ERDGESCHOSS</div><div id="hint"></div><div id="toast"></div>
 </div>
-<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
+<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
 <div id="quiz"><div class="card"><div class="tag" id="subject">AUFGABE</div><h2 id="question" style="font-size:28px;line-height:1.08;margin:0 0 16px"></h2><div class="answers" id="answers"></div><div class="result" id="result"></div><button id="closeQuiz" class="btn hidden" style="margin-top:12px">Weiterlaufen</button></div></div>
 <div class="loading" id="loading">Karsten wird geladen …</div>
 <script type="importmap">
@@ -38,9 +38,10 @@ function drawFallbackMap(){
  rect(0,0,24,24,'#b9bdb8');rect(-16,0,8,40,'#c6c5bd');rect(16,0,8,40,'#c6c5bd');rect(0,-16,40,8,'#c6c5bd');rect(0,16,40,8,'#c6c5bd');rect(0,0,16,16,'#899891');
  for(const z of [-16,-8,0,8,16]){ctx.strokeStyle='#4b5557';ctx.lineWidth=2;ctx.strokeRect(px(-19.8),py(z-3.4),7.6*scale,6.8*scale);ctx.strokeRect(px(12.2),py(z-3.4),7.6*scale,6.8*scale)}
  for(const x of [-16,-8,0,8,16]){ctx.strokeStyle='#4b5557';ctx.strokeRect(px(x-3.8),py(-19.4),7.6*scale,6.8*scale);ctx.strokeRect(px(x-3.8),py(12.6),7.6*scale,6.8*scale)}
- const names=floorPlan[currentFloor];ctx.fillStyle='#27343a';ctx.font='bold '+Math.max(8,scale*.48)+'px Arial';ctx.textAlign='center';
- names.west.forEach((v,i)=>ctx.fillText(v,px(-16),py([-16,-8,0,8,16][i])));names.east.forEach((v,i)=>ctx.fillText(v,px(16),py([-16,-8,0,8,16][i])));
- names.north.forEach((v,i)=>ctx.fillText(v,px([-16,-8,0,8,16][i]),py(-16)));names.south.forEach((v,i)=>ctx.fillText(v,px([-16,-8,0,8,16][i]),py(16)));
+ const names=floorPlan[currentFloor];ctx.textAlign='center';ctx.textBaseline='middle';
+ const drawRoomName=(name,x,y)=>{const fs=Math.max(6,scale*.24),parts=name.split(' '),lines=parts.length>1?[parts[0],parts.slice(1).join(' ')]:[name];ctx.font='bold '+fs+'px Arial';const lh=fs*1.15;ctx.fillStyle='rgba(238,233,219,.88)';ctx.fillRect(x-3.6*scale,y-lines.length*lh/2-1,7.2*scale,lines.length*lh+2);ctx.fillStyle='#27343a';lines.forEach((line,j)=>ctx.fillText(line,x,y+(j-(lines.length-1)/2)*lh))};
+ names.west.forEach((v,i)=>drawRoomName(v,px(-16),py([-16,-8,0,8,16][i])));names.east.forEach((v,i)=>drawRoomName(v,px(16),py([-16,-8,0,8,16][i])));
+ names.north.forEach((v,i)=>drawRoomName(v,px([-16,-8,0,8,16][i]),py(-16)));names.south.forEach((v,i)=>drawRoomName(v,px([-16,-8,0,8,16][i]),py(16)));
  ctx.strokeStyle='#5b6668';ctx.lineWidth=Math.max(1,scale*.08);for(const wall of walls){if(wall.level!==currentFloor)continue;ctx.strokeRect(px(wall.x-wall.hx),py(wall.z-wall.hz),wall.hx*2*scale,wall.hz*2*scale)}
  for(let i=0;i<=12;i++){rect(-10,4.2-i*.7,2.1,.55,'#737c7e');rect(-6.5,4.2-i*.7,2.1,.55,'#737c7e')}
  objectives.forEach((o,i)=>{if(o.level!==currentFloor||objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.shadowColor='#ffad45';ctx.shadowBlur=12;ctx.arc(px(o.x),py(o.z),Math.max(6,scale*.45),0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
