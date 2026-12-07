@@ -72,13 +72,13 @@ function label(text,x,y,z,color=0x20303a,level=buildingLevel){
  const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='#eee9db';ctx.fillRect(0,0,256,64);ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,128,32);
  const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(3,.72),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(x,y,z);levelGroups[level].add(m);return m
 }
-function wallX(name,x,z,length,fy,door=false,level=buildingLevel,dw=1.8){
+function wallX(name,x,z,length,fy,door=false,level=buildingLevel,dw=3.2){
  const h=3.6,y=fy+h/2,t=.28;
  if(!door){box(name,x,y,z,t,h,length,concrete2,true,level);return}
  const segment=(length-dw)/2;if(segment>0){for(const side of [-1,1])box(name,x,y,z+side*(dw/2+segment/2),t,h,segment,concrete2,true,level)}
 }
-function wallZ(name,x,z,length,fy,door=false,level=buildingLevel){
- const h=3.6,y=fy+h/2,t=.28,dw=1.8;
+function wallZ(name,x,z,length,fy,door=false,level=buildingLevel,dw=3.2){
+ const h=3.6,y=fy+h/2,t=.28;
  if(!door){box(name,x,y,z,length,h,t,concrete2,true,level);return}
  const segment=(length-dw)/2;if(segment>0){for(const side of [-1,1])box(name,x+side*(dw/2+segment/2),y,z,segment,h,t,concrete2,true,level)}
 }
@@ -91,31 +91,25 @@ function room(name,x,z,w,d,level,doorSide,floorColor){
  label(name,x,fy+2.75,doorSide==='north'?zn+.1:doorSide==='south'?zs-.1:z,0x20303a,level);
 }
 const floorPlan=[
- {west:['HM 001','BRENNOFEN 002','KUNST 004','TC 007','KUNST 006'],north:['MUSIK 044','BIO 027','VOR BIO 028','BIO 029','BIO 030'],east:['VOR SPORT','SPORT SH1','SPORT SH1','SPORT SH1','SPORT SH1'],south:['MUSIK 041','CHEMIE 040','CHEMIE 039','CHEMIE 038','BIO 036']},
- {west:['PHYSIK 109','PHYSIK 110','VOR PHYSIK 115','PHYSIK 114','PHYSIK 116'],north:['PHYSIK 118','KLZ 121 IT','KLZ 122','KLZ 123','KLZ 124 AT'],east:['KLZ 125 AT','KLZ 126','KÜCHE 130','VOR 131','KLZ 127'],south:['LZ 101','KLZ 142 AT','KLZ 140','KLZ 139','KLZ 138']},
- {west:['KLZ 202','KLZ 203','KLZ 204 AT','KLZ 205','KLZ 206'],north:['SCHULCLUB 211','KLZ 212','KLZ 213','INFORMATIK 214','VOR 215'],east:['KLZ 218 IT','KLZ 219','KLZ 220','KLZ 221','KLZ 222'],south:['KLZ 241 IT','KLZ 240','KLZ 239','KLZ 238','KLZ 237']}
+ {west:['KUNST 004','TC 007','HM 001'],north:['MUSIK 044','BIO 029','BIO 030'],east:['VOR SPORT','SPORT SH1','SPORT SH1'],south:['MUSIK 041','CHEMIE 040','BIO 036']},
+ {west:['PHYSIK 110','INFORMATIK 107','INFORMATIK 146'],north:['PHYSIK 114','PHYSIK 118','KLZ 121 IT'],east:['KLZ 125 IAT','KÜCHE 130','KLZ 127'],south:['KLZ 142','KLZ 140','KLZ 139']},
+ {west:['KLZ 202','KLZ 205','KLZ 208'],north:['SCHULCLUB 211','KLZ 212','INFORMATIK 214'],east:['KLZ 218 IT','KLZ 222','VOR 230'],south:['KLZ 241 IT','KLZ 240','KLZ 238']}
 ];
-const roomCenters=[-16,-8,0,8,16];
+const roomCenters=[-10,0,10];
 for(let level=0;level<3;level++){
  buildingLevel=level;const fy=level*FLOOR_HEIGHT;
- const hall=mat(0xb9bdb8),atrium=mat(level===0?0x8f9e96:0xb8bcb7);
- box('Innenhof',0,fy-.09,0,16,.18,16,atrium);
- box('Nordflur',0,fy-.09,-10,24,.18,4,hall);box('Südflur',0,fy-.09,10,24,.18,4,hall);
- box('Westflur',-10,fy-.09,0,4,.18,24,hall);box('Ostflur',10,fy-.09,0,4,.18,24,hall);
- for(const x of [-10,10])for(const z of [-10,10])box('Flurecke',x,fy-.09,z,4,.18,4,hall);
- box('Eingangsflur',0,fy-.09,15.5,4,.18,7,hall);
- // Innenhof mit offenen Durchgängen an den vier Seiten.
- wallX('Innenhofwand',0,-8,16,fy,true,level);wallX('Innenhofwand',0,8,16,fy,true,level);
- wallZ('Innenhofwand',-8,0,16,fy,true,level,8.5);wallZ('Innenhofwand',8,0,16,fy,true,level);
- // Vier Gebäudeflügel mit Türen zu den umlaufenden Fluren.
- roomCenters.forEach((z,i)=>room(floorPlan[level].west[i],-16,z,7.6,6.8,level,'east',0xc6c5bd));
- roomCenters.forEach((x,i)=>room(floorPlan[level].north[i],x,-16,7.6,6.8,level,'south',0xc6c5bd));
- roomCenters.forEach((z,i)=>room(floorPlan[level].east[i],16,z,7.6,(level===0&&i===4)?9.4:6.8,level,'west',0xc6c5bd));
- roomCenters.forEach((x,i)=>room(floorPlan[level].south[i],x,16,7.6,6.8,level,'north',0xc6c5bd));
- // Eingang an der Südseite und Fensterbänder entlang der Außenflügel.
- wallZ('Eingang links',-10.8,20,18.4,fy,false,level);wallZ('Eingang rechts',10.8,20,18.4,fy,false,level);
- for(const x of [-19.9,19.9]){for(let z=-18;z<=18;z+=6){box('Fensterband',x,fy+2.1,z,.06,1.35,3.8,glass,false,level);box('Betonpfeiler',x,fy+2.2,z-2.2,.35,4.4,.42,concrete2,false,level)}}
- label(level===0?'GDP · ERDGESCHOSS':level===1?'GDP · 1. OBERGESCHOSS':'GDP · 2. OBERGESCHOSS',0,fy+3.1,-9.6,0x20303a,level);
+ const hall=mat(0xb9bdb8),atrium=mat(level===0?0x9ca99e:0xb8bcb7);
+ // Offener Innenhof mit breitem, durchgehendem Rundflur.
+ box('Innenhof',0,fy-.1,0,21,.2,21,atrium);
+ box('Nordflur',0,fy-.09,-13.5,33,.18,6,hall);box('Südflur',0,fy-.09,13.5,33,.18,6,hall);
+ box('Westflur',-13.5,fy-.09,0,6,.18,30,hall);box('Ostflur',13.5,fy-.09,0,6,.18,30,hall);
+ box('Eingangshalle',-21,fy-.09,14,12,.18,5,hall);
+ roomCenters.forEach((z,i)=>room(floorPlan[level].west[i],-22,z,8.6,8.4,level,'east',0xc6c5bd));
+ roomCenters.forEach((x,i)=>room(floorPlan[level].north[i],x,-22,8.6,8.4,level,'south',0xc6c5bd));
+ roomCenters.forEach((z,i)=>room(floorPlan[level].east[i],22,z,8.6,8.4,level,'west',0xc6c5bd));
+ roomCenters.forEach((x,i)=>room(floorPlan[level].south[i],x,22,8.6,8.4,level,'north',0xc6c5bd));
+ for(const x of [-25.8,25.8])for(let z=-12;z<=12;z+=6){box('Fensterband',x,fy+2.1,z,.06,1.35,3.8,glass,false,level);box('Betonpfeiler',x,fy+2.2,z-2.2,.35,4.4,.42,concrete2,false,level)}
+ label(level===0?'GDP · ERDGESCHOSS':level===1?'GDP · 1. OBERGESCHOSS':'GDP · 2. OBERGESCHOSS',0,fy+3.1,-13.4,0x20303a,level);
 }
 // Zwei gegenläufige Treppenläufe verbinden EG, 1. OG und 2. OG. Karsten steigt über die Stufen.
 for(let i=0;i<=12;i++){
