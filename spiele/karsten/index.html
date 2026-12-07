@@ -18,6 +18,9 @@
 <div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben warten noch im Schulgebäude. Finde die leuchtenden Stationen, beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben · <b>Shift</b> zum Rennen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
 <div id="quiz"><div class="card"><div class="tag" id="subject">AUFGABE</div><h2 id="question" style="font-size:28px;line-height:1.08;margin:0 0 16px"></h2><div class="answers" id="answers"></div><div class="result" id="result"></div><button id="closeQuiz" class="btn hidden" style="margin-top:12px">Weiterlaufen</button></div></div>
 <div class="loading" id="loading">Karsten wird geladen …</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
