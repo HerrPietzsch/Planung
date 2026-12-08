@@ -15,7 +15,7 @@
  <div class="topbar"><div class="brand">KARSTEN<small>SCHULMISSION · GDP</small></div><div class="mission">Finde die drei Aufgaben<span id="taskline">Noch keine Aufgabe erledigt</span></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> laufen<br><span class="key">E</span> interagieren · <span class="key">SHIFT</span> sprinten · <span class="key">SPACE</span> springen</div></div>
  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="floorlabel" id="floorLabel">ERDGESCHOSS</div><div id="hint"></div><div id="toast"></div>
 </div>
-<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
+<div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD, Pfeiltasten oder Richtungstasten unten links · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
 <div id="movePad" aria-label="Bewegungssteuerung"><button data-key="w" aria-label="Vorwärts">▲</button><button data-key="a" aria-label="Links">◀</button><button data-key="s" aria-label="Zurück">▼</button><button data-key="d" aria-label="Rechts">▶</button></div>
 <div id="quiz"><div class="card"><div class="tag" id="subject">AUFGABE</div><h2 id="question" style="font-size:28px;line-height:1.08;margin:0 0 16px"></h2><div class="answers" id="answers"></div><div class="result" id="result"></div><button id="closeQuiz" class="btn hidden" style="margin-top:12px">Weiterlaufen</button></div></div>
 <div class="loading" id="loading">Karsten wird geladen …</div>
@@ -141,8 +141,8 @@ for(let floor=0;floor<3;floor++){
  // Betonierte Gesimse betonen die flache, moderne Bauform.
  for(const y of [fy+.12,fy+3.62]){facadePanel(0,y,-26.94,52.8,.18,.24,brickLight);facadePanel(0,y,26.94,52.8,.18,.24,brickLight);facadePanel(26.94,y,0,.24,.18,52.8,brickLight);facadePanel(-26.94,y,0,.24,.18,52.8,brickLight)}
 }
-// Flachdachränder über den einzelnen Gebäudeflügeln; der Innenhof bleibt offen.
-for(const [x,z,sx,sz] of [[0,-22,53,.28],[0,22,53,.28],[ -22,0,.28,44],[22,0,.28,44]])facadePanel(x,12.78,z,sx,.22,sz,roofMat);
+// Flache Dachkanten geben dem Komplex die typische Silhouette, ohne den Blick ins Spiel zu versperren.
+for(const [x,z,sx,sz] of [[0,-26.76,53.4,.34],[0,26.76,53.4,.34],[-26.76,0,.34,53.4],[26.76,0,.34,53.4]])facadePanel(x,12.12,z,sx,.22,sz,roofMat);
 
 for(let level=0;level<3;level++){
  buildingLevel=level;const fy=level*FLOOR_HEIGHT;
