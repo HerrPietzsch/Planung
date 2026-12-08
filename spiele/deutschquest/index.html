@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101a2b" />
+    <title>Pietzschs Deutsch-Quest</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Manrope', sans-serif;
+  color: #f3f6ff;
+  background: #101a2b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
+button { font: inherit; }
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; width: 100%; height: 100%; }
+
+.hud {
+  position: fixed; z-index: 2; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 26px; background: linear-gradient(180deg, #0d1728eF, #0d1728a8 72%, transparent);
+  pointer-events: none;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #a4ff59; color: #14220d; font-weight: 800; font-size: 23px; }
+.brand strong, .subtitle { display: block; }
+.brand strong { font-size: 12px; letter-spacing: .12em; }
+.subtitle { margin-top: 3px; color: #a6b1c7; font-size: 12px; }
+.stats { display: flex; gap: 9px; }
+.stat { min-width: 75px; padding: 9px 13px; border: 1px solid #ffffff20; border-radius: 11px; background: #142138d9; display: flex; align-items: center; gap: 8px; }
+.stat strong { font-family: 'DM Mono', monospace; font-size: 13px; }
+
+.mission-card { position: fixed; z-index: 2; top: 94px; left: 26px; width: min(330px, calc(100vw - 52px)); padding: 14px 16px; border: 1px solid #ffffff20; border-radius: 12px; background: #142138df; box-shadow: 0 12px 40px #0003; }
+.eyebrow { display: block; color: #a4ff59; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .13em; }
+.mission-card strong { display: block; margin-top: 7px; font-size: 15px; }
+.mission-card > span:last-child { display: block; margin-top: 5px; color: #a6b1c7; font-size: 12px; line-height: 1.5; }
+
+.controls { position: fixed; z-index: 2; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; color: #d3d9e7; font-size: 11px; text-shadow: 0 2px 6px #000; }
+kbd { padding: 4px 6px; border: 1px solid #ffffff38; border-radius: 5px; background: #122039d9; color: white; font: 10px 'DM Mono', monospace; }
+.prompt { position: fixed; z-index: 3; left: 50%; bottom: 72px; transform: translateX(-50%); padding: 10px 16px; border: 1px solid #a4ff59; border-radius: 9px; background: #122039ef; color: white; font-size: 13px; box-shadow: 0 5px 25px #0006; }
+.prompt kbd { color: #a4ff59; }
+
+.modal { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: #080e19b8; backdrop-filter: blur(7px); }
+.modal[hidden], .prompt[hidden] { display: none; }
+.quiz-card { position: relative; width: min(490px, 100%); padding: 30px; border: 1px solid #ffffff20; border-radius: 18px; background: #142138; box-shadow: 0 24px 80px #0008; }
+.quiz-card h1 { margin: 12px 35px 5px 0; font-size: clamp(22px, 4vw, 29px); line-height: 1.2; }
+.quiz-card > p { color: #b6c0d2; font-size: 14px; }
+.close-button { position: absolute; top: 15px; right: 17px; border: 0; background: transparent; color: #cbd4e4; font-size: 28px; cursor: pointer; }
+.answers { display: grid; gap: 9px; margin-top: 22px; }
+.answer { padding: 12px 14px; border: 1px solid #ffffff27; border-radius: 9px; background: #1b2b46; color: #f3f6ff; text-align: left; cursor: pointer; transition: .15s ease; }
+.answer:hover { border-color: #a4ff59; background: #263d5b; transform: translateY(-1px); }
+.answer:disabled { cursor: default; opacity: .7; }
+.feedback { min-height: 22px; margin-bottom: 0; font-weight: 700; }
+.feedback.good { color: #a4ff59; }
+.feedback.bad { color: #ff9a9a; }
+
+@media (max-width: 600px) {
+  .hud { padding: 13px 15px; }
+  .brand strong { font-size: 10px; }
+  .subtitle { font-size: 10px; }
+  .stat { min-width: auto; padding: 8px 9px; }
+  .mission-card { top: 81px; left: 15px; }
+  .controls { width: calc(100vw - 24px); bottom: 13px; gap: 11px; font-size: 10px; }
+  .quiz-card { padding: 25px 20px; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div id="game" aria-label="3D-Spielwelt"></div>
+
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-mark">D</span>
+        <div>
+          <strong>PIETZSCHS DEUTSCH-QUEST</strong>
+          <span class="subtitle">Mission: pünktlich zum Unterricht</span>
+        </div>
+      </div>
+      <div class="stats" aria-label="Spielwerte">
+        <div class="stat"><span>❤️</span><strong id="hp">100</strong></div>
+        <div class="stat"><span>✦</span><strong id="xp">0 XP</strong></div>
+      </div>
+    </header>
+
+    <section class="mission-card" aria-live="polite">
+      <span class="eyebrow">AKTUELLES ZIEL</span>
+      <strong id="mission">Finde das Deutsch-Terminal.</strong>
+      <span id="hint">Bewege dich mit WASD oder den Pfeiltasten.</span>
+    </section>
+
+    <div id="prompt" class="prompt" hidden></div>
+
+    <div id="quiz" class="modal" hidden>
+      <div class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+        <button id="close-quiz" class="close-button" aria-label="Aufgabe schließen">×</button>
+        <span class="eyebrow">DEUTSCH-TERMINAL · AUFGABE 1</span>
+        <h1 id="quiz-title">Welche Schreibweise ist richtig?</h1>
+        <p>Wähle die korrekt geschriebene Form.</p>
+        <div class="answers">
+          <button class="answer" data-answer="false">wieder sehen</button>
+          <button class="answer" data-answer="true">wiedersehen</button>
+          <button class="answer" data-answer="false">widersehen</button>
+        </div>
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <footer class="controls">
+      <span><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> bewegen</span>
+      <span><kbd>LEERTASTE</kbd> springen</span>
+      <span><kbd>E</kbd> interagieren</span>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+    <script>
+
+const mount = document.querySelector('#game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#a9c8d8');
+scene.fog = new THREE.Fog('#a9c8d8', 22, 65);
+
+const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 120);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight('#e9f7ff', '#53617a', 2.1));
+const sun = new THREE.DirectionalLight('#fff0d6', 3.2);
+sun.position.set(-7, 13, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+scene.add(sun);
+
+const materials = {
+  floor: new THREE.MeshStandardMaterial({ color: '#91a99a', roughness: 0.95 }),
+  path: new THREE.MeshStandardMaterial({ color: '#c4b995', roughness: 1 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#d8d1bd', roughness: 0.88 }),
+  darkWall: new THREE.MeshStandardMaterial({ color: '#556a78', roughness: 0.8 }),
+  trim: new THREE.MeshStandardMaterial({ color: '#263b4e', roughness: 0.65 }),
+  lime: new THREE.MeshStandardMaterial({ color: '#a4ff59', emissive: '#4b861e', emissiveIntensity: 0.7 }),
+  blue: new THREE.MeshStandardMaterial({ color: '#58b9ff', emissive: '#12517a', emissiveIntensity: 0.55 }),
+};
+
+function box(name, x, y, z, width, height, depth, material, castShadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+  mesh.name = name;
+  mesh.position.set(x, y, z);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Simple outdoor school route, built from basic 3D shapes so it is easy to edit.
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), materials.floor);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.08;
+ground.receiveShadow = true;
+scene.add(ground);
+box('walkway', 0, 0, 0, 6, 0.05, 32, materials.path, false);
+
+// School buildings and low walls frame the route.
+box('left-building', -8, 2.1, -3, 7, 4.2, 22, materials.wall);
+box('right-building', 8, 1.7, -4, 6.5, 3.4, 18, materials.darkWall);
+box('left-trim', -4.45, 0.38, -3, 0.18, 0.22, 22, materials.trim);
+box('right-trim', 4.55, 0.38, -4, 0.18, 0.22, 18, materials.trim);
+box('back-wall', 0, 1.8, -15.8, 9.2, 3.6, 0.5, materials.wall);
+
+// Doorway at the end of the path. The door slides away after a correct answer.
+box('door-frame-left', -1.35, 1.5, -15.45, 0.25, 3, 0.45, materials.trim);
+box('door-frame-right', 1.35, 1.5, -15.45, 0.25, 3, 0.45, materials.trim);
+box('door-frame-top', 0, 2.9, -15.45, 2.45, 0.22, 0.45, materials.trim);
+const door = box('locked-door', 0, 1.35, -15.38, 2.35, 2.65, 0.28, materials.blue);
+box('door-window', 0, 1.85, -15.18, 0.8, 0.9, 0.08, materials.lime, false);
+
+// A glowing terminal is the first task marker.
+const terminal = new THREE.Group();
+terminal.position.set(0, 0, -5.2);
+scene.add(terminal);
+const terminalBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 0.52), materials.trim);
+terminalBase.position.y = 0.6;
+terminalBase.castShadow = true;
+terminal.add(terminalBase);
+const terminalScreen = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.55, 0.06), materials.lime);
+terminalScreen.position.set(0, 0.72, 0.3);
+terminal.add(terminalScreen);
+const terminalLight = new THREE.PointLight('#a4ff59', 3, 5);
+terminalLight.position.set(0, 1.2, 0.4);
+terminal.add(terminalLight);
+
+// Player placeholder: a capsule-like figure made from a cylinder and sphere.
+const player = new THREE.Group();
+player.position.set(0, 0, 9);
+scene.add(player);
+const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#e8a34c', roughness: 0.62 });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.05, 16), bodyMaterial);
+body.position.y = 0.75;
+body.castShadow = true;
+player.add(body);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 12), new THREE.MeshStandardMaterial({ color: '#f0c49b', roughness: 0.7 }));
+head.position.y = 1.48;
+head.castShadow = true;
+player.add(head);
+const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.22), materials.trim);
+backpack.position.set(0, 0.86, 0.36);
+backpack.castShadow = true;
+player.add(backpack);
+
+// A few simple trees make the outdoor route feel less empty.
+const trunkMat = new THREE.MeshStandardMaterial({ color: '#725238' });
+const leafMat = new THREE.MeshStandardMaterial({ color: '#4f8d64', roughness: 1 });
+for (const [x, z] of [[-13, 7], [13, 8], [-12, -9], [12, -11], [-17, 0], [17, 1]]) {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.34, 1.7, 8), trunkMat);
+  trunk.position.set(x, 0.82, z);
+  trunk.castShadow = true;
+  scene.add(trunk);
+  const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), leafMat);
+  leaves.position.set(x, 2.3, z);
+  leaves.castShadow = true;
+  scene.add(leaves);
+}
+
+const keys = new Set();
+let jumpVelocity = 0;
+let quizOpen = false;
+let taskComplete = false;
+let doorOpen = false;
+let xp = 0;
+let feedbackTimeout;
+
+const prompt = document.querySelector('#prompt');
+const quiz = document.querySelector('#quiz');
+const mission = document.querySelector('#mission');
+const hint = document.querySelector('#hint');
+const xpDisplay = document.querySelector('#xp');
+const feedback = document.querySelector('#feedback');
+
+window.addEventListener('keydown', (event) => {
+  const key = event.key.toLowerCase();
+  if (event.repeat) return;
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+  keys.add(key);
+  if (key === ' ' && !quizOpen && player.position.y <= 0.001) jumpVelocity = 6.4;
+  if (key === 'e' && !quizOpen && nearTerminal() && !taskComplete) openQuiz();
+});
+window.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+
+function nearTerminal() {
+  return Math.hypot(player.position.x - terminal.position.x, player.position.z - terminal.position.z) < 2.15;
+}
+
+function openQuiz() {
+  quizOpen = true;
+  keys.clear();
+  quiz.hidden = false;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  document.querySelectorAll('.answer').forEach((button) => { button.disabled = false; });
+}
+
+function closeQuiz() {
+  quizOpen = false;
+  quiz.hidden = true;
+}
+
+document.querySelector('#close-quiz').addEventListener('click', closeQuiz);
+quiz.addEventListener('click', (event) => { if (event.target === quiz) closeQuiz(); });
+
+document.querySelectorAll('.answer').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (button.dataset.answer === 'true') {
+      taskComplete = true;
+      xp += 25;
+      xpDisplay.textContent = `${xp} XP`;
+      feedback.textContent = 'Richtig! +25 XP. Die Tür ist jetzt offen.';
+      feedback.className = 'feedback good';
+      mission.textContent = 'Geh durch die geöffnete Tür zum Unterricht.';
+      hint.textContent = 'Die Tür am Ende des Weges wurde entriegelt.';
+      document.querySelectorAll('.answer').forEach((answer) => { answer.disabled = true; });
+      window.setTimeout(() => { closeQuiz(); }, 1200);
+    } else {
+      feedback.textContent = 'Noch nicht ganz. Lies die Schreibweise genau und versuche es erneut.';
+      feedback.className = 'feedback bad';
+    }
+  });
+});
+
+const clock = new THREE.Clock();
+const cameraOffset = new THREE.Vector3(0, 7.4, 10.5);
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.04);
+
+  if (!quizOpen) {
+    const forward = Number(keys.has('w') || keys.has('arrowup')) - Number(keys.has('s') || keys.has('arrowdown'));
+    const sideways = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
+    const length = Math.hypot(forward, sideways) || 1;
+    const speed = 5.2;
+    player.position.z -= (forward / length) * speed * delta;
+    player.position.x += (sideways / length) * speed * delta;
+    player.position.x = THREE.MathUtils.clamp(player.position.x, -3.4, 3.4);
+    player.position.z = THREE.MathUtils.clamp(player.position.z, doorOpen ? -18.5 : -14.2, 10.5);
+
+    jumpVelocity -= 16 * delta;
+    player.position.y = Math.max(0, player.position.y + jumpVelocity * delta);
+    if (player.position.y === 0) jumpVelocity = 0;
+
+    const moving = forward !== 0 || sideways !== 0;
+    if (moving) {
+      player.rotation.y = Math.atan2(sideways, forward) + Math.PI;
+      body.rotation.z = Math.sin(clock.elapsedTime * 12) * 0.06;
+    } else {
+      body.rotation.z = 0;
+    }
+  }
+
+  const desiredCamera = player.position.clone().add(cameraOffset);
+  camera.position.lerp(desiredCamera, 1 - Math.exp(-4 * delta));
+  camera.lookAt(player.position.x, player.position.y + 0.65, player.position.z - 1.4);
+
+  const closeToTerminal = nearTerminal() && !taskComplete;
+  prompt.hidden = !closeToTerminal || quizOpen;
+  prompt.innerHTML = '<kbd>E</kbd> Deutsch-Terminal untersuchen';
+
+  if (taskComplete && !doorOpen && player.position.z < -12.4) {
+    doorOpen = true;
+  }
+  if (doorOpen) {
+    door.position.y += (4.2 - door.position.y) * (1 - Math.exp(-3.5 * delta));
+  }
+  if (taskComplete && player.position.z < -16.3) {
+    mission.textContent = 'Geschafft! Du bist pünktlich im Deutschunterricht.';
+    hint.textContent = 'Der erste Abschnitt ist geschafft.';
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+});
+
+    </script>
+  </body>
+</html>
