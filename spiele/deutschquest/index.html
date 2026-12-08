@@ -205,11 +205,17 @@ sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
 const materials = {
-  floor: new THREE.MeshStandardMaterial({ color: '#91a99a', roughness: 0.95 }),
-  path: new THREE.MeshStandardMaterial({ color: '#c4b995', roughness: 1 }),
-  wall: new THREE.MeshStandardMaterial({ color: '#d8d1bd', roughness: 0.88 }),
-  darkWall: new THREE.MeshStandardMaterial({ color: '#556a78', roughness: 0.8 }),
+  floor: new THREE.MeshStandardMaterial({ color: '#333a40', roughness: 0.98 }),
+  path: new THREE.MeshStandardMaterial({ color: '#595f63', roughness: 0.94 }),
+  sidewalk: new THREE.MeshStandardMaterial({ color: '#a7a69f', roughness: 0.93 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#c8c0b3', roughness: 0.88 }),
+  darkWall: new THREE.MeshStandardMaterial({ color: '#64737a', roughness: 0.8 }),
   trim: new THREE.MeshStandardMaterial({ color: '#263b4e', roughness: 0.65 }),
+  windowFrame: new THREE.MeshStandardMaterial({ color: '#3b454d', roughness: 0.72 }),
+  windowGlass: new THREE.MeshStandardMaterial({ color: '#79a7bd', emissive: '#213b4d', emissiveIntensity: 0.24, roughness: 0.3, metalness: 0.18 }),
+  marking: new THREE.MeshStandardMaterial({ color: '#e5e2d5', roughness: 0.85 }),
+  brickRed: new THREE.MeshStandardMaterial({ color: '#a96f58', roughness: 0.94 }),
+  warmFacade: new THREE.MeshStandardMaterial({ color: '#c19c72', roughness: 0.9 }),
   lime: new THREE.MeshStandardMaterial({ color: '#a4ff59', emissive: '#4b861e', emissiveIntensity: 0.7 }),
   blue: new THREE.MeshStandardMaterial({ color: '#58b9ff', emissive: '#12517a', emissiveIntensity: 0.55 }),
 };
@@ -224,20 +230,104 @@ function box(name, x, y, z, width, height, depth, material, castShadow = true) {
   return mesh;
 }
 
-// Simple outdoor school route, built from basic 3D shapes so it is easy to edit.
+// City street: asphalt, pavements, road markings and a school entrance at the far end.
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), materials.floor);
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.08;
 ground.receiveShadow = true;
 scene.add(ground);
-box('walkway', 0, 0, 0, 6, 0.05, 32, materials.path, false);
+box('city-street', 0, -0.015, 0, 9, 0.05, 38, materials.path, false);
+box('left-sidewalk', -5.25, 0.06, 0, 1.5, 0.24, 38, materials.sidewalk, false);
+box('right-sidewalk', 5.25, 0.06, 0, 1.5, 0.24, 38, materials.sidewalk, false);
+box('left-curb', -4.48, 0.1, 0, 0.14, 0.3, 38, materials.marking, false);
+box('right-curb', 4.48, 0.1, 0, 0.14, 0.3, 38, materials.marking, false);
 
-// School buildings and low walls frame the route.
-box('left-building', -8, 2.1, -3, 7, 4.2, 22, materials.wall);
-box('right-building', 8, 1.7, -4, 6.5, 3.4, 18, materials.darkWall);
-box('left-trim', -4.45, 0.38, -3, 0.18, 0.22, 22, materials.trim);
-box('right-trim', 4.55, 0.38, -4, 0.18, 0.22, 18, materials.trim);
-box('back-wall', 0, 1.8, -15.8, 9.2, 3.6, 0.5, materials.wall);
+// Dashed center line and a pedestrian crossing make the road read as a real street.
+for (let z = -16; z <= 16; z += 4) box(`center-dash-${z}`, 0, 0.025, z, 0.12, 0.018, 1.8, materials.marking, false);
+for (let x = -3.8; x <= 3.8; x += 0.95) box(`crosswalk-${x}`, x, 0.03, 5.6, 0.58, 0.025, 1.8, materials.marking, false);
+for (const x of [-4.18, 4.18]) {
+  box(`lane-edge-${x}`, x, 0.025, 0, 0.07, 0.02, 37, materials.marking, false);
+}
+
+function makeCityBuilding(name, x, z, width, height, depth, facade, side) {
+  box(`${name}-body`, x, height / 2, z, width, height, depth, facade);
+  const streetX = x + (side === 'left' ? width / 2 : -width / 2);
+  box(`${name}-facade-band`, streetX + (side === 'left' ? 0.035 : -0.035), 0.28, z, 0.1, 0.38, depth, materials.trim, false);
+  const floors = Math.floor((height - 1.2) / 2.15);
+  const windowPositions = [-depth * 0.37, -depth * 0.12, depth * 0.12, depth * 0.37];
+  for (let floor = 0; floor < floors; floor++) {
+    const y = 1.45 + floor * 2.15;
+    for (let i = 0; i < windowPositions.length; i++) {
+      const wz = z + windowPositions[i];
+      box(`${name}-window-${floor}-${i}`, streetX + (side === 'left' ? 0.045 : -0.045), y, wz, 0.07, 1.18, 1.12, materials.windowGlass, false);
+      box(`${name}-window-sill-${floor}-${i}`, streetX + (side === 'left' ? 0.09 : -0.09), y - 0.62, wz, 0.12, 0.1, 1.24, materials.windowFrame, false);
+      box(`${name}-window-mullion-${floor}-${i}`, streetX + (side === 'left' ? 0.09 : -0.09), y, wz, 0.12, 1.15, 0.07, materials.windowFrame, false);
+    }
+  }
+  box(`${name}-roofline`, x, height + 0.13, z, width + 0.2, 0.26, depth + 0.18, materials.trim, false);
+  // Storefront windows and a simple awning at street level.
+  box(`${name}-shop-window`, streetX + (side === 'left' ? 0.055 : -0.055), 0.95, z, 0.1, 1.35, depth * 0.56, materials.windowGlass, false);
+  box(`${name}-shop-awning`, streetX + (side === 'left' ? 0.24 : -0.24), 1.75, z, 0.55, 0.18, depth * 0.64, materials.brickRed, false);
+}
+
+makeCityBuilding('left-block-a', -10.3, -3.2, 9.2, 11, 14, materials.wall, 'left');
+makeCityBuilding('left-block-b', -10.3, -17.3, 9.2, 15, 13, materials.brickRed, 'left');
+makeCityBuilding('right-block-a', 10.3, -3.2, 9.2, 14, 14, materials.darkWall, 'right');
+makeCityBuilding('right-block-b', 10.3, -17.3, 9.2, 10, 13, materials.warmFacade, 'right');
+
+// Low distant skyline gives the street a wider, urban setting.
+for (let i = 0; i < 7; i++) {
+  const side = i % 2 === 0 ? -1 : 1;
+  const x = side * (24 + (i % 3) * 5);
+  const z = -17 + i * 5;
+  const height = 13 + (i % 4) * 4;
+  const towerMat = i % 2 ? materials.darkWall : materials.wall;
+  box(`skyline-${i}`, x, height / 2, z, 8, height, 7, towerMat, false);
+  for (let row = 0; row < Math.floor(height / 2.5); row++) {
+    for (let col = 0; col < 2; col++) {
+      box(`skyline-window-${i}-${row}-${col}`, x + (col ? 1.8 : -1.8), 1.6 + row * 2.5, z + 3.56, 1.1, 1.1, 0.04, materials.windowGlass, false);
+    }
+  }
+}
+
+function addStreetLamp(x, z, facing) {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 5.1, 10), materials.trim);
+  pole.position.set(x, 2.55, z);
+  pole.castShadow = true;
+  scene.add(pole);
+  box(`lamp-arm-${x}-${z}`, x + facing * 0.55, 4.95, z, 1.2, 0.11, 0.12, materials.trim, false);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.32), materials.marking);
+  lamp.position.set(x + facing * 1.08, 4.84, z);
+  scene.add(lamp);
+  const glow = new THREE.PointLight('#ffe3a3', 1.3, 8);
+  glow.position.set(x + facing * 1.08, 4.55, z);
+  scene.add(glow);
+}
+for (const z of [8, -2, -12]) {
+  addStreetLamp(-4.9, z, 1);
+  addStreetLamp(4.9, z - 3, -1);
+}
+
+function addBench(x, z) {
+  const wood = new THREE.MeshStandardMaterial({ color: '#8b6345', roughness: 0.9 });
+  box(`bench-seat-${x}-${z}`, x, 0.62, z, 1.7, 0.12, 0.48, wood, true);
+  box(`bench-back-${x}-${z}`, x, 1.02, z - 0.2, 1.7, 0.65, 0.12, wood, true);
+  for (const offset of [-0.62, 0.62]) box(`bench-leg-${x}-${z}-${offset}`, x + offset, 0.3, z, 0.11, 0.6, 0.12, materials.trim, true);
+}
+addBench(-5.3, -1.5);
+addBench(5.3, -9.2);
+
+// School entrance at the end of the city street.
+box('school-entrance-left', -3.55, 4.2, -17.4, 3.9, 8.4, 0.7, materials.wall);
+box('school-entrance-right', 3.55, 4.2, -17.4, 3.9, 8.4, 0.7, materials.wall);
+box('school-entrance-lintel', 0, 5.7, -17.4, 3.2, 5.4, 0.7, materials.wall);
+for (const x of [-4.3, 4.3]) {
+  for (const y of [3.4, 5.6]) {
+    box(`school-front-window-${x}-${y}`, x, y, -16.99, 1.25, 1.35, 0.08, materials.windowGlass, false);
+    box(`school-front-window-frame-${x}-${y}`, x, y, -16.94, 1.38, 0.09, 0.1, materials.windowFrame, false);
+  }
+}
+box('school-sign', 0, 3.65, -16.94, 4.2, 0.55, 0.12, materials.trim, false);
 
 // Doorway at the end of the path. The door slides away after a correct answer.
 box('door-frame-left', -1.35, 1.5, -15.45, 0.25, 3, 0.45, materials.trim);
@@ -286,7 +376,9 @@ function createAvatar(type) {
   const outfit = new THREE.MeshStandardMaterial({ color: look.outfit, roughness: 0.72 });
   const trim = new THREE.MeshStandardMaterial({ color: look.trim, roughness: 0.6 });
   const pants = new THREE.MeshStandardMaterial({ color: look.pants, roughness: 0.85 });
-  const faceDetail = new THREE.MeshStandardMaterial({ color: '#27303a', roughness: 0.8 });
+  const faceDetail = new THREE.MeshStandardMaterial({ color: '#302b2a', roughness: 0.8 });
+  const eyeWhite = new THREE.MeshStandardMaterial({ color: '#f5eee4', roughness: 0.6 });
+  const shoeMaterial = new THREE.MeshStandardMaterial({ color: '#202a32', roughness: 0.82 });
 
   function add(mesh, x, y, z, scale = null) {
     mesh.position.set(x, y, z);
@@ -297,79 +389,118 @@ function createAvatar(type) {
     return mesh;
   }
 
-  // Jacket, shoulders and neck.
+  // Natural student proportions: waist, chest, neck, head, ears and facial features.
   const torsoWidth = type === 'male' ? 0.78 : type === 'female' ? 0.68 : 0.72;
-  body = add(new THREE.Mesh(new THREE.BoxGeometry(torsoWidth, 0.77, 0.4), outfit), 0, 1.13, 0);
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 10), outfit), 0, 1.43, 0, [type === 'male' ? 1.3 : 1.15, 0.6, 0.75]);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.18, 12), skin), 0, 1.58, 0);
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.29, 18, 14), skin), 0, 1.86, 0.015, [0.92, 1.05, 0.94]);
+  const torsoProfile = [
+    new THREE.Vector2(0, 0), new THREE.Vector2(0.2, 0), new THREE.Vector2(0.23, 0.1),
+    new THREE.Vector2(0.2, 0.3), new THREE.Vector2(0.27, 0.52),
+    new THREE.Vector2(torsoWidth * 0.5, 0.72), new THREE.Vector2(torsoWidth * 0.47, 0.82),
+    new THREE.Vector2(0.24, 0.84), new THREE.Vector2(0, 0.84),
+  ];
+  body = add(new THREE.Mesh(new THREE.LatheGeometry(torsoProfile, 16), outfit), 0, 0.7, 0);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.21, 0.24, 14), pants), 0, 0.78, 0);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.2, 12), skin), 0, 1.57, 0);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.285, 20, 16), skin), 0, 1.89, 0, [0.92, 1.06, 0.96]);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skin), -0.26, 1.88, 0);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skin), 0.26, 1.88, 0);
 
-  // Eyes and smile face the positive Z direction. The walking turn points the avatar down the path.
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), faceDetail), -0.085, 1.89, 0.276);
-  add(new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), faceDetail), 0.085, 1.89, 0.276);
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.012), new THREE.MeshStandardMaterial({ color: '#75483d' })), 0, 1.76, 0.282);
+  // Layered eyes, nose, eyebrows and mouth give the face more definition.
+  for (const x of [-0.085, 0.085]) {
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), eyeWhite), x, 1.93, 0.255);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), faceDetail), x, 1.93, 0.287);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.018), hair), x, 2.005, 0.253);
+  }
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skin), 0, 1.84, 0.278, [0.65, 1.1, 0.55]);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.012), new THREE.MeshStandardMaterial({ color: '#75483d' })), 0, 1.755, 0.27);
 
-  // Hair silhouette changes clearly between the three read styles.
+  // Distinct hair shapes while keeping all three looks in the same grounded art style.
   if (look.style === 'short') {
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 10), hair), 0, 2.035, -0.005, [1.05, 0.46, 1.02]);
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.09, 0.12), hair), 0, 1.99, 0.22);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 12), hair), 0, 2.055, -0.025, [1.05, 0.43, 1.04]);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.13), hair), 0, 2.005, 0.21);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), hair), -0.23, 1.9, 0.015, [0.75, 1.1, 0.85]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), hair), 0.23, 1.9, 0.015, [0.75, 1.1, 0.85]);
   } else if (look.style === 'long') {
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 10), hair), 0, 1.98, -0.045, [1.1, 0.62, 1.08]);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), hair), -0.25, 1.57, -0.04, [0.85, 2.25, 0.9]);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), hair), 0.25, 1.57, -0.04, [0.85, 2.25, 0.9]);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), hair), 0, 1.36, -0.12, [0.82, 1.65, 0.8]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 12), hair), 0, 2.055, -0.06, [1.08, 0.58, 1.12]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), hair), -0.25, 1.59, -0.035, [0.9, 2.7, 0.95]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), hair), 0.25, 1.59, -0.035, [0.9, 2.7, 0.95]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), hair), 0, 1.39, -0.14, [0.8, 1.6, 0.8]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), hair), 0, 2.0, 0.18, [1.6, 0.5, 0.5]);
   } else {
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 10), hair), 0, 2.01, -0.02, [1.08, 0.48, 1.04]);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), hair), 0.23, 1.73, -0.02, [1.0, 1.55, 0.95]);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 8), trim), -0.15, 2.09, 0.08, [1.1, 0.3, 0.8]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 12), hair), 0, 2.04, -0.02, [1.08, 0.5, 1.05]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), hair), 0.23, 1.7, -0.03, [0.9, 1.9, 1.0]);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), trim), -0.14, 2.1, 0.1, [1.25, 0.32, 0.75]);
   }
 
-  // Backpack and a bright stripe help the character read against the world.
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.48, 0.22), materials.trim), 0, 1.12, -0.3);
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.64, 0.025), trim), 0, 1.13, 0.208);
+  // Jacket details, school backpack, shoulder seams and front pockets.
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.5, 0.22), materials.trim), 0, 1.13, -0.29);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.62, 0.024), trim), 0, 1.13, 0.235);
+  for (const x of [-0.18, 0.18]) {
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.025), trim), x, 1.02, 0.24);
+  }
 
-  // Hinged arms and legs swing while moving.
+  // Articulated arms and legs, with elbow and knee sections for a more natural walk.
   for (const side of [-1, 1]) {
     const arm = new THREE.Group();
-    arm.position.set(side * (torsoWidth * 0.53), 1.4, 0);
+    arm.position.set(side * (torsoWidth * 0.52), 1.42, 0);
     avatarModel.add(arm);
-    const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.13, 0.62, 10), outfit);
-    upperArm.position.y = -0.3;
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.27, 4, 8), outfit);
+    upperArm.position.y = -0.2;
     upperArm.castShadow = true;
     arm.add(upperArm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), skin);
-    hand.position.y = -0.65;
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), outfit);
+    elbow.position.y = -0.4;
+    arm.add(elbow);
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.27, 4, 8), outfit);
+    forearm.position.y = -0.59;
+    forearm.rotation.z = side * -0.06;
+    arm.add(forearm);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.09, 10), trim);
+    cuff.position.y = -0.78;
+    arm.add(cuff);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), skin);
+    hand.position.y = -0.88;
     hand.castShadow = true;
     arm.add(hand);
     avatarRig.arms.push(arm);
 
     const leg = new THREE.Group();
-    leg.position.set(side * 0.19, 0.77, 0);
+    leg.position.set(side * 0.17, 0.78, 0);
     avatarModel.add(leg);
-    const lowerBody = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.66, 10), pants);
-    lowerBody.position.y = -0.32;
-    lowerBody.castShadow = true;
-    leg.add(lowerBody);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.38), materials.trim);
-    shoe.position.set(0, -0.67, 0.1);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.21, 4, 8), pants);
+    thigh.position.y = -0.19;
+    thigh.castShadow = true;
+    leg.add(thigh);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), pants);
+    knee.position.y = -0.39;
+    leg.add(knee);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.27, 4, 8), pants);
+    shin.position.y = -0.57;
+    leg.add(shin);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.36), shoeMaterial);
+    shoe.position.set(0, -0.79, 0.08);
     shoe.castShadow = true;
     leg.add(shoe);
     avatarRig.legs.push(leg);
   }
 }
-// A few simple trees make the outdoor route feel less empty.
+// Small planted street trees and traffic signs add scale and everyday city details.
 const trunkMat = new THREE.MeshStandardMaterial({ color: '#725238' });
-const leafMat = new THREE.MeshStandardMaterial({ color: '#4f8d64', roughness: 1 });
-for (const [x, z] of [[-13, 7], [13, 8], [-12, -9], [12, -11], [-17, 0], [17, 1]]) {
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.34, 1.7, 8), trunkMat);
-  trunk.position.set(x, 0.82, z);
+const leafMat = new THREE.MeshStandardMaterial({ color: '#557d5c', roughness: 1 });
+for (const [x, z] of [[-5.45, 10.5], [5.45, -6.7]]) {
+  box(`planter-${x}-${z}`, x, 0.32, z, 1.15, 0.64, 1.15, materials.trim, true);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.7, 10), trunkMat);
+  trunk.position.set(x, 1.94, z);
   trunk.castShadow = true;
   scene.add(trunk);
-  const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), leafMat);
-  leaves.position.set(x, 2.3, z);
+  const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 10), leafMat);
+  leaves.position.set(x, 3.45, z);
   leaves.castShadow = true;
   scene.add(leaves);
 }
+const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 2.1, 8), materials.trim);
+signPost.position.set(-5.4, 1.18, 4.3);
+scene.add(signPost);
+box('street-sign', -5.4, 2.0, 4.3, 0.12, 0.72, 0.9, materials.blue, false);
 
 const keys = new Set();
 let jumpVelocity = 0;
@@ -553,4 +684,5 @@ window.addEventListener('resize', () => {
     </script>
   </body>
 </html>
+
 
