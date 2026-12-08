@@ -6,7 +6,7 @@
 <style>
 :root{--ink:#17212b;--panel:#f2eee5;--orange:#f09842;--blue:#6c9ca3;--line:#c8c0b4}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d9d4c9;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none}.topbar{position:absolute;top:18px;left:18px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand,.mission,.controls{background:rgba(242,238,229,.93);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(23,33,43,.22);padding:11px 15px}.brand{font-weight:1000;font-size:23px;letter-spacing:.07em}.brand small{display:block;font-size:10px;letter-spacing:.16em;margin-top:3px}.mission{font-size:14px;font-weight:800;max-width:330px}.mission span{display:block;font-weight:500;font-size:12px;margin-top:4px}.controls{font-size:12px;font-weight:700;line-height:1.55}.key{display:inline-block;background:var(--ink);color:#fff;padding:1px 5px;margin:0 2px;font-size:11px}.progress{position:absolute;top:98px;left:20px;display:flex;gap:7px}.dot{width:17px;height:17px;border:2px solid var(--ink);border-radius:50%;background:#c9c4bb}.dot.done{background:var(--orange)}#hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);padding:11px 18px;background:rgba(23,33,43,.92);color:white;font-weight:800;border:2px solid white;display:none;white-space:nowrap;box-shadow:4px 4px 0 rgba(0,0,0,.2)}#toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px);padding:10px 18px;background:var(--orange);border:2px solid var(--ink);font-weight:900;opacity:0;transition:.18s}.veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,27,34,.5);z-index:5}.card{width:min(560px,calc(100vw - 32px));background:var(--panel);border:3px solid var(--ink);box-shadow:9px 9px 0 rgba(0,0,0,.28);padding:26px}.card h1{font-size:clamp(34px,7vw,54px);line-height:.95;margin:0 0 12px;letter-spacing:-.05em}.eyebrow{font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#b66526;font-size:12px;margin-bottom:12px}.card p{line-height:1.5;margin:10px 0 18px}.btn{border:2px solid var(--ink);background:var(--orange);color:var(--ink);font-weight:900;padding:12px 18px;font-size:15px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}.btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}#quiz{display:none;position:fixed;z-index:4;inset:0;background:rgba(15,22,29,.48);place-items:center}.answers{display:grid;gap:8px}.answer{border:2px solid var(--ink);background:#fffaf0;text-align:left;padding:12px;font-size:15px;font-weight:750;cursor:pointer}.answer:hover{background:#fbd09a}.tag{display:inline-block;background:#d8e1df;padding:5px 8px;font-size:11px;font-weight:900;letter-spacing:.1em;margin-bottom:10px}.result{font-weight:900;min-height:22px;margin-top:10px}.hidden{display:none!important}.loading{position:fixed;bottom:12px;left:12px;background:#fff;padding:6px 9px;font-size:11px;opacity:.8}.floorlabel{position:fixed;right:18px;bottom:18px;background:rgba(242,238,229,.93);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(23,33,43,.22);padding:8px 12px;font-size:12px;font-weight:900;letter-spacing:.08em;pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none}.topbar{position:absolute;top:18px;left:18px;right:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand,.mission,.controls{background:rgba(242,238,229,.93);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(23,33,43,.22);padding:11px 15px}.brand{font-weight:1000;font-size:23px;letter-spacing:.07em}.brand small{display:block;font-size:10px;letter-spacing:.16em;margin-top:3px}.mission{font-size:14px;font-weight:800;max-width:330px}.mission span{display:block;font-weight:500;font-size:12px;margin-top:4px}.controls{font-size:12px;font-weight:700;line-height:1.55}.key{display:inline-block;background:var(--ink);color:#fff;padding:1px 5px;margin:0 2px;font-size:11px}.progress{position:absolute;top:98px;left:20px;display:flex;gap:7px}.dot{width:17px;height:17px;border:2px solid var(--ink);border-radius:50%;background:#c9c4bb}.dot.done{background:var(--orange)}#hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);padding:11px 18px;background:rgba(23,33,43,.92);color:white;font-weight:800;border:2px solid white;display:none;white-space:nowrap;box-shadow:4px 4px 0 rgba(0,0,0,.2)}#toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-10px);padding:10px 18px;background:var(--orange);border:2px solid var(--ink);font-weight:900;opacity:0;transition:.18s}.veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,27,34,.5);z-index:5}.card{width:min(560px,calc(100vw - 32px));background:var(--panel);border:3px solid var(--ink);box-shadow:9px 9px 0 rgba(0,0,0,.28);padding:26px}.card h1{font-size:clamp(34px,7vw,54px);line-height:.95;margin:0 0 12px;letter-spacing:-.05em}.eyebrow{font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#b66526;font-size:12px;margin-bottom:12px}.card p{line-height:1.5;margin:10px 0 18px}.btn{border:2px solid var(--ink);background:var(--orange);color:var(--ink);font-weight:900;padding:12px 18px;font-size:15px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}.btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--ink)}#movePad{position:fixed;left:18px;bottom:18px;z-index:3;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px;pointer-events:auto;touch-action:none}#movePad button{border:2px solid var(--ink);background:rgba(242,238,229,.93);box-shadow:3px 3px 0 rgba(23,33,43,.35);font-size:20px;font-weight:900;color:var(--ink);touch-action:none;user-select:none}#movePad button[data-key="w"]{grid-column:2;grid-row:1}#movePad button[data-key="a"]{grid-column:1;grid-row:2}#movePad button[data-key="s"]{grid-column:2;grid-row:2}#movePad button[data-key="d"]{grid-column:3;grid-row:2}#movePad button:active{background:var(--orange);transform:translate(2px,2px)}#quiz{display:none;position:fixed;z-index:4;inset:0;background:rgba(15,22,29,.48);place-items:center}.answers{display:grid;gap:8px}.answer{border:2px solid var(--ink);background:#fffaf0;text-align:left;padding:12px;font-size:15px;font-weight:750;cursor:pointer}.answer:hover{background:#fbd09a}.tag{display:inline-block;background:#d8e1df;padding:5px 8px;font-size:11px;font-weight:900;letter-spacing:.1em;margin-bottom:10px}.result{font-weight:900;min-height:22px;margin-top:10px}.hidden{display:none!important}.loading{position:fixed;bottom:12px;left:12px;background:#fff;padding:6px 9px;font-size:11px;opacity:.8}.floorlabel{position:fixed;right:18px;bottom:18px;background:rgba(242,238,229,.93);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(23,33,43,.22);padding:8px 12px;font-size:12px;font-weight:900;letter-spacing:.08em;pointer-events:none}
 @media(max-width:650px){.topbar{top:10px;left:10px;right:10px}.brand{font-size:17px;padding:8px 10px}.mission{font-size:11px;padding:8px 10px;max-width:190px}.mission span{font-size:10px}.controls{display:none}.progress{top:74px;left:12px}.card{padding:21px}}
 </style>
 </head>
@@ -16,6 +16,7 @@
  <div class="progress"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="floorlabel" id="floorLabel">ERDGESCHOSS</div><div id="hint"></div><div id="toast"></div>
 </div>
 <div id="start" class="veil"><div class="card"><div class="eyebrow">Ein ganz normaler Schultag?</div><h1>Karsten<br>kommt zu spät.</h1><p>Drei Aufgaben sind auf drei Etagen verteilt. Finde die leuchtenden Stationen, sprich mit den Mitschülern und gehe die Treppen hinauf. Beantworte die Fragen und erreiche anschließend den Ausgang.</p><p><b>Steuerung:</b> WASD oder Pfeiltasten · <b>E</b> für Aufgaben/Gespräche · <b>Shift</b> sprinten · <b>Leertaste</b> springen</p><button id="startBtn" class="btn">Los geht's</button></div></div>
+<div id="movePad" aria-label="Bewegungssteuerung"><button data-key="w" aria-label="Vorwärts">▲</button><button data-key="a" aria-label="Links">◀</button><button data-key="s" aria-label="Zurück">▼</button><button data-key="d" aria-label="Rechts">▶</button></div>
 <div id="quiz"><div class="card"><div class="tag" id="subject">AUFGABE</div><h2 id="question" style="font-size:28px;line-height:1.08;margin:0 0 16px"></h2><div class="answers" id="answers"></div><div class="result" id="result"></div><button id="closeQuiz" class="btn hidden" style="margin-top:12px">Weiterlaufen</button></div></div>
 <div class="loading" id="loading">Karsten wird geladen …</div>
 <script type="importmap">
@@ -55,8 +56,8 @@ try{
  const loadNote=document.querySelector('#loading');loadNote.textContent='2D-Karte aktiv · 3D-Beschleunigung nicht verfügbar';loadNote.style.display='block';
  console.warn('WebGL nicht verfügbar; 2D-Kartenansicht aktiv.',error);
 }
-renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';renderer.domElement.addEventListener('pointerdown',()=>renderer.domElement.focus({preventScroll:true}));
-addEventListener('blur',()=>{for(const key of Object.keys(keys))keys[key]=false});
+renderer.setSize(innerWidth,innerHeight);renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';renderer.domElement.addEventListener('pointerdown',()=>renderer.domElement.focus({preventScroll:true}));
+addEventListener('blur',()=>{if(typeof keys!=='undefined')for(const key of Object.keys(keys))keys[key]=false});
 scene.add(new THREE.HemisphereLight(0xf5f2e9,0x697176,2.1));const sun=new THREE.DirectionalLight(0xffefd7,2.3);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
 const mat=(color,rough=.88)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const concrete=mat(0x929797), concrete2=mat(0x777e80), floorMat=mat(0xc6c5bd), tile=mat(0xb7bbb8), dark=mat(0x3c474b), glass=new THREE.MeshStandardMaterial({color:0x8db5b8,roughness:.24,metalness:.1,transparent:true,opacity:.66}), wood=mat(0x997953), orange=mat(0xef9946), chalk=mat(0xeee9db), teal=mat(0x5c8587);
@@ -97,10 +98,7 @@ const floorPlan=[
  {west:['KLZ 202','KLZ 205','KLZ 208'],north:['SCHULCLUB 211','KLZ 212','INFORMATIK 214'],east:['KLZ 218 IT','KLZ 222','VOR 230'],south:['KLZ 241 IT','KLZ 240','KLZ 238']}
 ];
 const roomCenters=[-10,0,10];
-for(let level=0;level<3;level++){
- buildingLevel=level;const fy=level*FLOOR_HEIGHT;
- const hall=mat(0xb9bdb8),atrium=mat(level===0?0x9ca99e:0xb8bcb7);
- // Außenanlage: durchgehender Rasen, gepflasterter Zugang und ein gut sichtbarer Eingang.
+// Außenanlage und Schulkomplex nach dem Luftbild: flache Backsteinflügel, breite Fenster und Innenhof.
 const campus=new THREE.Group();scene.add(campus);
 const grass=new THREE.Mesh(new THREE.PlaneGeometry(110,110),mat(0x718d5b));grass.rotation.x=-Math.PI/2;grass.position.set(0,-.28,0);grass.receiveShadow=true;campus.add(grass);
 function groundBox(name,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.name=name;m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=sy>.2;campus.add(m);return m}
@@ -116,7 +114,40 @@ function makeTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g
 function makeBush(x,z,scale=1){const g=new THREE.Group();g.position.set(x,.12,z);g.scale.setScalar(scale);for(const [dx,dy,dz,r] of [[-.35,.42,0,.56],[.28,.48,.12,.62],[0,.66,-.25,.52]]){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),bushMat);puff.position.set(dx,dy,dz);puff.castShadow=true;puff.receiveShadow=true;g.add(puff)}campus.add(g);campusObstacles.push({x,z,r:.72*scale})}
 for(const [x,z,s] of [[-37,-24,1.1],[-37,-8,.9],[-37,0,1.15],[-37,28,1],[-22,34,1.15],[-7,35,.95],[10,35,1.1],[28,34,1.1],[36,25,1],[36,7,1.1],[36,-14,.95],[24,-35,1.2],[4,-35,1],[-16,-35,1.1],[-34,-31,1]])makeTree(x,z,s);
 for(const [x,z,s] of [[-33,10,1],[-33,20,1],[-30,8,.8],[-30,22,.8],[-19,31,1],[-4,31,.85],[13,31,1],[30,30,.9],[32,-30,1],[-30,-29,.9]])makeBush(x,z,s);
-// Offener Innenhof mit breitem, durchgehendem Rundflur.
+
+// Außenfassade: niedrige Backsteinflügel mit breiten Fensterbändern und flachen Dachrändern.
+const brick=mat(0x956647),brickLight=mat(0xa87452),roofMat=mat(0x6d7070),frameMat=mat(0xd7d3c8),windowMat=new THREE.MeshStandardMaterial({color:0x8eafb0,roughness:.36,metalness:.08});
+function facadePanel(x,y,z,sx,sy,sz,material){return groundBox('Schulfassade',x,y,z,sx,sy,sz,material)}
+function facadeWindow(side,along,y){
+ const w=2.65,h=1.42,t=.12,outer=.1;
+ let x=0,z=0,sx=0,sz=0,fx=0,fz=0;
+ if(side==='west'||side==='east'){x=side==='west'?-26.79:26.79;z=along;sx=t;sz=w;fx=x+(side==='west'?-outer:outer);fz=z}
+ else{z=side==='north'?-26.79:26.79;x=along;sx=w;sz=t;fx=x;fz=z+(side==='north'?-outer:outer)}
+ facadePanel(x,y,z,sx,h,sz,frameMat);
+ facadePanel(fx,y,fz,side==='west'||side==='east'?.07:w-.24,h-.24,side==='west'||side==='east'?w-.24:.07,windowMat);
+ if(side==='west'||side==='east')facadePanel(fx,y,z,.075,h-.16,.075,frameMat);
+ else facadePanel(x,y,fz,.075,h-.16,.075,frameMat);
+}
+for(let floor=0;floor<3;floor++){
+ const fy=floor*FLOOR_HEIGHT,cy=fy+1.8;
+ // Westseite erhält am Weg eine breite, offene Eingangssituation.
+ for(const [a,b] of [[-26.2,11.8],[18.2,26.2]])facadePanel(-26.72,cy,(a+b)/2,.3,3.6,b-a,brick);
+ facadePanel(26.72,cy,0,.3,3.6,52.4,brick);
+ facadePanel(0,cy,-26.72,52.4,3.6,.3,brick);
+ facadePanel(0,cy,26.72,52.4,3.6,.3,brick);
+ for(const z of [-23,-18,-13,-8,-3,2,7,22,25])facadeWindow('west',z,cy+.15);
+ for(const z of [-23,-18,-13,-8,-3,2,7,12,17,22,25])facadeWindow('east',z,cy+.15);
+ for(const x of [-23,-18,-13,-8,-3,2,7,12,17,22,25]){facadeWindow('north',x,cy+.15);facadeWindow('south',x,cy+.15)}
+ // Betonierte Gesimse betonen die flache, moderne Bauform.
+ for(const y of [fy+.12,fy+3.62]){facadePanel(0,y,-26.94,52.8,.18,.24,brickLight);facadePanel(0,y,26.94,52.8,.18,.24,brickLight);facadePanel(26.94,y,0,.24,.18,52.8,brickLight);facadePanel(-26.94,y,0,.24,.18,52.8,brickLight)}
+}
+// Flachdachränder über den einzelnen Gebäudeflügeln; der Innenhof bleibt offen.
+for(const [x,z,sx,sz] of [[0,-22,53,.28],[0,22,53,.28],[ -22,0,.28,44],[22,0,.28,44]])facadePanel(x,12.78,z,sx,.22,sz,roofMat);
+
+for(let level=0;level<3;level++){
+ buildingLevel=level;const fy=level*FLOOR_HEIGHT;
+ const hall=mat(0xb9bdb8),atrium=mat(level===0?0x9ca99e:0xb8bcb7);
+ // Offener Innenhof mit breitem, durchgehendem Rundflur.
  box('Innenhof',0,fy-.1,0,21,.2,21,atrium);
  box('Nordflur',0,fy-.09,-13.5,33,.18,6,hall);box('Südflur',0,fy-.09,13.5,33,.18,6,hall);
  box('Westflur',-13.5,fy-.09,0,6,.18,30,hall);box('Ostflur',13.5,fy-.09,0,6,.18,30,hall);
@@ -193,8 +224,13 @@ const objectiveMeshes=[];objectives.forEach((o,i)=>{const fy=o.level*FLOOR_HEIGH
 // Exit marker (inactive until all tasks are solved).
 const exit=new THREE.Group();exit.position.set(-34.5,0,15);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
 const keys={};let started=false,quizOpen=false,completed=0,lastTime=0,toastTimer=0,currentFloor=0;levelGroups.forEach((g,i)=>g.visible=i===0);
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus({preventScroll:true})};
+const keyAliases={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift'};
+function clearKeys(){for(const key of Object.keys(keys))keys[key]=false}
+addEventListener('keydown',e=>{const key=keyAliases[e.code]||e.key.toLowerCase();keys[key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(!e.repeat&&e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(!e.repeat&&key==='e'&&started&&!quizOpen)interact()},true);
+addEventListener('keyup',e=>{const key=keyAliases[e.code]||e.key.toLowerCase();keys[key]=false},true);
+document.querySelectorAll('#movePad [data-key]').forEach(button=>{const key=button.dataset.key;button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;renderer.domElement.focus({preventScroll:true});button.setPointerCapture?.(e.pointerId)});const release=e=>{e.preventDefault();keys[key]=false};button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',()=>keys[key]=false)});
+addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeys()});
+document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus({preventScroll:true});document.body.focus?.()};
 function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;el.style.transform='translate(-50%,0)';toastTimer=2.2}
 function nearest(){let best=null,dist=2.5;for(let i=0;i<objectives.length;i++){if(objectiveMeshes[i].done||objectives[i].level!==currentFloor)continue;const o=objectives[i],d=Math.hypot(player.position.x-o.x,player.position.z-o.z);if(d<dist){best={type:'task',index:i};dist=d}}if(currentFloor===0){const d=Math.hypot(player.position.x-exit.position.x,player.position.z-exit.position.z);if(d<2.1&&completed===3)best={type:'exit'}}for(const npc of npcs){if(npc.level!==currentFloor)continue;const d=Math.hypot(player.position.x-npc.root.position.x,player.position.z-npc.root.position.z);if(d<1.8&&d<dist){best={type:'npc',npc};dist=d}}return best}
 function interact(){const n=nearest();if(!n){showToast('Hier gibt es gerade nichts zu erledigen.');return}if(n.type==='npc'){showToast(n.npc.dialogue);return}if(n.type==='exit'){document.querySelector('#start').classList.remove('hidden');document.querySelector('#start .eyebrow').textContent='Mission geschafft';document.querySelector('#start h1').innerHTML='Karsten ist<br>pünktlich.';document.querySelector('#start p').textContent='Alle Aufgaben sind erledigt. Der Schultag kann beginnen!';document.querySelector('#startBtn').textContent='Nochmal spielen';document.querySelector('#startBtn').onclick=()=>location.reload();return}openQuiz(n.index)}
