@@ -172,52 +172,39 @@ let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
 function makeRig(model){
  const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftShoulder','RightShoulder'];
  const bones={};
- for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,quat:bone.quaternion.clone(),pos:bone.position.clone()}}
- return{model,bones,basePosition:model.position.clone(),baseRotation:model.rotation.clone()};
+ for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,quat:bone.quaternion.clone(),pos:bone.position.clone(),rotZ:bone.rotation.z}}
+ return{model,bones};
 }
 function poseRig(rig,mode,time,phase=0){
  if(!rig)return;
- const moving=mode==='walk'||mode==='run',running=mode==='run';
- const rate=running?10.5:7.2,cycle=time*rate+phase,step=Math.sin(cycle);
- const b=rig.bones,axisX=new THREE.Vector3(1,0,0),axisY=new THREE.Vector3(0,1,0),axisZ=new THREE.Vector3(0,0,1);
+ const b=rig.bones,axisZ=new THREE.Vector3(0,0,1);
  for(const item of Object.values(b)){item.bone.quaternion.copy(item.quat);item.bone.position.copy(item.pos)}
- rig.model.position.copy(rig.basePosition);
- rig.model.rotation.copy(rig.baseRotation);
- const turn=(name,axis,angle)=>{const item=b[name];if(item&&angle)item.bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,angle))};
- if(moving){
-  // Gegengleiche Bein- und Armbewegung; Knie und Füße federn beim Aufsetzen.
-  const legSwing=running?.95:.68,kneeBend=running?1.05:.72,armSwing=running?.7:.48;
-  turn('LeftUpLeg',axisX,step*legSwing);turn('RightUpLeg',axisX,-step*legSwing);
-  turn('LeftLeg',axisX,Math.max(0,-step)*kneeBend);turn('RightLeg',axisX,Math.max(0,step)*kneeBend);
-  turn('LeftFoot',axisX,Math.max(0,step)*.28);turn('RightFoot',axisX,Math.max(0,-step)*.28);
-  turn('LeftShoulder',axisZ,.12);turn('RightShoulder',axisZ,-.12);
-  turn('LeftArm',axisZ,1.05);turn('RightArm',axisZ,-1.05);
-  turn('LeftArm',axisX,-step*armSwing);turn('RightArm',axisX,step*armSwing);
-  turn('LeftForeArm',axisX,-.48+Math.max(0,-step)*.32);turn('RightForeArm',axisX,-.48+Math.max(0,step)*.32);
-  turn('Hips',axisZ,step*.055);turn('Spine',axisZ,-step*.035);turn('Spine1',axisZ,-step*.025);
-  turn('Head',axisX,-step*.025);
-  // Die Bewegung des ganzen Rumpfs bleibt auch dann sichtbar, wenn ein Rig-Knochen anders benannt ist.
-  // Großer, gut sichtbarer Körpereinsatz für die comicartige Lauf- und Sprintbewegung.
-  rig.model.position.x=rig.basePosition.x+Math.sin(cycle)*.2;
-  rig.model.position.y=rig.basePosition.y+Math.max(0,Math.sin(cycle*2))*(running?.62:.4);
-  rig.model.position.z=rig.basePosition.z+Math.cos(cycle*2)*(running?.11:.06);
-  rig.model.rotation.x=rig.baseRotation.x-(running?.3:.2);
-  rig.model.rotation.z=rig.baseRotation.z+Math.sin(cycle)*(running?.24:.16);
- }else{
+ if(mode==='idle'){
   const breathe=Math.sin(time*1.7+phase);
-  turn('LeftArm',axisZ,.95);turn('RightArm',axisZ,-.95);
-  turn('LeftForeArm',axisX,-.12);turn('RightForeArm',axisX,-.12);
-  turn('Hips',axisZ,breathe*.018);turn('Spine',axisZ,-breathe*.012);
-  rig.model.position.y=rig.basePosition.y+Math.max(0,breathe)*.04;
+  const turn=(name,angle)=>{const item=b[name];if(item&&angle)item.bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axisZ,angle))};
+  turn('LeftArm',.95);turn('RightArm',-.95);
+  if(b.Hips)b.Hips.bone.rotation.z=b.Hips.rotZ+breathe*.018;
  }
+}
+let playerWalkAction=null,playerRunAction=null,activeLocomotionAction=null;
+function setPlayerLocomotion(mode){
+ const next=mode==='walk'?playerWalkAction:mode==='run'?playerRunAction:null;
+ if(next===activeLocomotionAction)return;
+ if(activeLocomotionAction)activeLocomotionAction.fadeOut(.14);
+ if(next){next.reset();next.enabled=true;next.setLoop(THREE.LoopRepeat,Infinity);next.setEffectiveTimeScale(mode==='run'?1.12:1);next.setEffectiveWeight(1);next.fadeIn(.14).play()}
+ activeLocomotionAction=next;
 }
 new GLTFLoader().load('./assets/karsten.glb',g=>{
  const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);
  mixer=new THREE.AnimationMixer(model);playerRig=makeRig(model);
- const jumpClip=g.animations.find(a=>/spring|jump|hop/i.test(a.name));
+ const walkClip=g.animations.find(a=>/walk/i.test(a.name));
+ const runClip=g.animations.find(a=>/run/i.test(a.name));
+ const jumpClip=g.animations.find(a=>/springe|jump/i.test(a.name))||g.animations.find(a=>/hop/i.test(a.name));
+ playerWalkAction=walkClip?mixer.clipAction(walkClip):null;
+ playerRunAction=runClip?mixer.clipAction(runClip):null;
  if(jumpClip){jumpAction=mixer.clipAction(jumpClip);jumpAction.setLoop(THREE.LoopOnce,1);jumpAction.clampWhenFinished=true;mixer.addEventListener('finished',e=>{if(e.action===jumpAction){jumping=false;jumpAction.stop()}})}
- // Die Mitschüler bekommen Klone desselben Modells und damit dieselbe Formensprache.
- npcs.forEach(npc=>{const copy=cloneSkeleton(model);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});npc.root.add(copy);npc.model=copy;npc.rig=makeRig(copy);npc.mixer=new THREE.AnimationMixer(copy)});
+ // Die Mitschüler nutzen denselben Walk-Clip und dasselbe Mixamo-Skelett.
+ npcs.forEach(npc=>{const copy=cloneSkeleton(model);copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});npc.root.add(copy);npc.model=copy;npc.rig=makeRig(copy);npc.mixer=new THREE.AnimationMixer(copy);npc.walkAction=walkClip?npc.mixer.clipAction(walkClip):null;if(npc.walkAction&&npc.patrol){npc.walkAction.setLoop(THREE.LoopRepeat,Infinity);npc.walkAction.play()}});
  modelReady=true;if(fallback2D){document.querySelector('#loading').textContent='2D-Karte aktiv · Steuerung wie angezeigt'}else{document.querySelector('#loading').style.display='none'}
 },undefined,e=>{document.querySelector('#loading').textContent='Modell konnte nicht geladen werden – assets/karsten.glb prüfen';console.error(e)});
 // NPCs sind geklonte, geriggte Karsten-Modelle mit denselben Lauf-/Idle-Clips.
@@ -273,8 +260,9 @@ function frame(t){
   const len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;playerMode=keys.shift?'run':'walk';const speed=keys.shift?5.8:3.3,nx=player.position.x+dx*speed*dt,nz=player.position.z+dz*speed*dt;if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(dx,dz)}
   updateElevation();
  }
- if(!jumping)poseRig(playerRig,playerMode,t*.001);
- npcs.forEach(npc=>{if(npc.patrol){npc.root.position.z+=npc.patrol.speed*dt*(npc.root.userData.dir||1);if(npc.root.position.z>npc.patrol.zMax){npc.root.position.z=npc.patrol.zMax;npc.root.userData.dir=-1}if(npc.root.position.z<npc.patrol.zMin){npc.root.position.z=npc.patrol.zMin;npc.root.userData.dir=1}npc.root.rotation.y=npc.root.userData.dir>0?Math.PI:0;poseRig(npc.rig,'walk',t*.001,npc.phase)}else poseRig(npc.rig,'idle',t*.001,npc.phase)});
+ setPlayerLocomotion(jumping?'idle':playerMode);
+ if(!jumping&&(playerMode==='idle'||(!playerWalkAction&&!playerRunAction)))poseRig(playerRig,'idle',t*.001);
+ npcs.forEach(npc=>{if(npc.mixer)npc.mixer.update(dt);if(npc.patrol){npc.root.position.z+=npc.patrol.speed*dt*(npc.root.userData.dir||1);if(npc.root.position.z>npc.patrol.zMax){npc.root.position.z=npc.patrol.zMax;npc.root.userData.dir=-1}if(npc.root.position.z<npc.patrol.zMin){npc.root.position.z=npc.patrol.zMin;npc.root.userData.dir=1}npc.root.rotation.y=npc.root.userData.dir>0?Math.PI:0;if(!npc.walkAction)poseRig(npc.rig,'walk',t*.001,npc.phase)}else poseRig(npc.rig,'idle',t*.001,npc.phase)});
  const target=new THREE.Vector3(player.position.x,1.1+player.position.y,player.position.z),desired=target.clone().add(cameraOffset);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
  const n=nearest(),hint=document.querySelector('#hint');if(started&&!quizOpen&&n){hint.style.display='block';hint.textContent=n.type==='exit'?'E  ·  Ausgang benutzen':n.type==='npc'?'E  ·  mit '+n.npc.name+' sprechen':'E  ·  '+objectives[n.index].subject+'-Aufgabe starten'}else hint.style.display='none';
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0){document.querySelector('#toast').style.opacity=0;document.querySelector('#toast').style.transform='translate(-50%,-10px)'}}
