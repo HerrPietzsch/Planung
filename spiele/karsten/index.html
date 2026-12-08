@@ -30,15 +30,17 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d1d0);scene.f
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,120);
 let renderer, fallback2D=false, fallbackCtx=null;
 function drawFallbackMap(){
- const c=renderer.domElement,ctx=fallbackCtx,w=c.width,h=c.height,s=Math.min((w-48)/58,(h-48)/58);
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#9da6a1';ctx.fillRect(0,0,w,h);
+ const c=renderer.domElement,ctx=fallbackCtx,w=c.width,h=c.height,s=Math.min((w-48)/78,(h-48)/78);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#718d5b';ctx.fillRect(0,0,w,h);
  const X=x=>w/2+x*s,Z=z=>h/2+z*s;
  const r=(x,z,a,b,col)=>{ctx.fillStyle=col;ctx.fillRect(X(x-a/2),Z(z-b/2),a*s,b*s)};
+ r(-32,15,14,4.8,'#c7c5bd');r(-27,15,3.8,7.2,'#bdbbb2');
  r(0,0,21,21,'#a8b2aa');
  r(0,-13.5,33,6,'#d0cec5');r(0,13.5,33,6,'#d0cec5');r(-13.5,0,6,30,'#d0cec5');r(13.5,0,6,30,'#d0cec5');r(-21,14,12,5,'#d0cec5');
  const cs=[-10,0,10],n=floorPlan[currentFloor];
  const room=(x,z,name,wid=8.6,dep=8.4)=>{r(x,z,wid,dep,'#c6c5bd');ctx.strokeStyle='#4b5557';ctx.lineWidth=2;ctx.strokeRect(X(x-wid/2),Z(z-dep/2),wid*s,dep*s);const short=name.replace('BRENNOFEN','BR.').replace('INFORMATIK','INF').replace('SCHULCLUB','CLUB').replace('PHYSIK','PH.').replace('MUSIK','MU.').replace('CHEMIE','CH.').replace('KUNST','KU.').replace('SPORT','SP.');ctx.fillStyle='#27343a';let fs=Math.max(4,s*.16);ctx.font='bold '+fs+'px Arial';while(fs>3&&ctx.measureText(short).width>7*s){fs-=.5;ctx.font='bold '+fs+'px Arial'}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(short,X(x),Z(z))};
  n.west.forEach((v,i)=>room(-22,cs[i],v));n.north.forEach((v,i)=>room(cs[i],-22,v));if(currentFloor===0)room(22,0,'SPORT SH1',8.6,24);else n.east.forEach((v,i)=>room(22,cs[i],v));n.south.forEach((v,i)=>room(cs[i],22,v));
+ for(const [tx,tz] of [[-37,-24],[-37,-8],[-37,0],[-37,28],[-22,34],[-7,35],[10,35],[28,34],[36,25],[36,7],[36,-14],[24,-35],[4,-35],[-16,-35],[-34,-31]]){ctx.fillStyle='#526e45';ctx.beginPath();ctx.arc(X(tx),Z(tz),Math.max(4,s*.65),0,Math.PI*2);ctx.fill();ctx.fillStyle='#668a52';ctx.beginPath();ctx.arc(X(tx)-s*.12,Z(tz)-s*.12,Math.max(3,s*.43),0,Math.PI*2);ctx.fill()}
  ctx.fillStyle='#536b61';ctx.font='bold '+Math.max(5,s*.16)+'px Arial';ctx.textAlign='center';ctx.fillText('INNENHOF',X(0),Z(0));ctx.fillStyle='#27343a';ctx.fillText('EINGANG',X(-21),Z(14));
  for(let i=0;i<=12;i++){r(-13.5,4.2-i*.7,2.1,.55,'#737c7e');r(-10,4.2-i*.7,2.1,.55,'#737c7e')}
  objectives.forEach((o,i)=>{if(o.level!==currentFloor||objectiveMeshes[i].done)return;ctx.beginPath();ctx.fillStyle='#f09842';ctx.arc(X(o.x),Z(o.z),Math.max(6,s*.45),0,Math.PI*2);ctx.fill()});
@@ -98,7 +100,23 @@ const roomCenters=[-10,0,10];
 for(let level=0;level<3;level++){
  buildingLevel=level;const fy=level*FLOOR_HEIGHT;
  const hall=mat(0xb9bdb8),atrium=mat(level===0?0x9ca99e:0xb8bcb7);
- // Offener Innenhof mit breitem, durchgehendem Rundflur.
+ // Außenanlage: durchgehender Rasen, gepflasterter Zugang und ein gut sichtbarer Eingang.
+const campus=new THREE.Group();scene.add(campus);
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(110,110),mat(0x718d5b));grass.rotation.x=-Math.PI/2;grass.position.set(0,-.28,0);grass.receiveShadow=true;campus.add(grass);
+function groundBox(name,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.name=name;m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=sy>.2;campus.add(m);return m}
+const pathMat=mat(0xbdbbb2),pathEdge=mat(0x9c9b91),bark=mat(0x665344),leafA=mat(0x486b43),leafB=mat(0x68884e),bushMat=mat(0x527846);
+groundBox('Weg zum Haupteingang',-32.5,-.17,15,11.8,.12,4.8,pathMat);groundBox('Eingangsplatz',-27.5,-.16,15,4.2,.14,7.6,pathMat);
+for(const z of [12,18])groundBox('Eingangsportal',-26.9,1.65,z,.42,3.3,.42,concrete2);
+groundBox('Sturz am Eingang',-26.9,3.2,15,.42,.38,6.4,concrete2);
+// Schlichtes Schild als beschriftete Fläche neben dem Portal.
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#eee9db';signCtx.fillRect(0,0,512,128);signCtx.strokeStyle='#17212b';signCtx.lineWidth=8;signCtx.strokeRect(4,4,504,120);signCtx.fillStyle='#17212b';signCtx.font='bold 34px Arial';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillText('GYMNASIUM DRESDEN-PIESCHEN',256,64);
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.5,1.15),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),side:THREE.DoubleSide}));sign.position.set(-26.62,3.86,15);sign.rotation.y=-Math.PI/2;campus.add(sign);
+const campusObstacles=[];
+function makeTree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,2.1,7),bark);trunk.position.y=1.02;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);for(const [y,r,h,material] of [[2.3,1.15,2.1,leafA],[3.3,.92,1.9,leafB],[4.15,.62,1.45,leafA]]){const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),material);crown.position.y=y;crown.castShadow=true;crown.receiveShadow=true;g.add(crown)}campus.add(g);campusObstacles.push({x,z,r:.72*scale})}
+function makeBush(x,z,scale=1){const g=new THREE.Group();g.position.set(x,.12,z);g.scale.setScalar(scale);for(const [dx,dy,dz,r] of [[-.35,.42,0,.56],[.28,.48,.12,.62],[0,.66,-.25,.52]]){const puff=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),bushMat);puff.position.set(dx,dy,dz);puff.castShadow=true;puff.receiveShadow=true;g.add(puff)}campus.add(g);campusObstacles.push({x,z,r:.72*scale})}
+for(const [x,z,s] of [[-37,-24,1.1],[-37,-8,.9],[-37,0,1.15],[-37,28,1],[-22,34,1.15],[-7,35,.95],[10,35,1.1],[28,34,1.1],[36,25,1],[36,7,1.1],[36,-14,.95],[24,-35,1.2],[4,-35,1],[-16,-35,1.1],[-34,-31,1]])makeTree(x,z,s);
+for(const [x,z,s] of [[-33,10,1],[-33,20,1],[-30,8,.8],[-30,22,.8],[-19,31,1],[-4,31,.85],[13,31,1],[30,30,.9],[32,-30,1],[-30,-29,.9]])makeBush(x,z,s);
+// Offener Innenhof mit breitem, durchgehendem Rundflur.
  box('Innenhof',0,fy-.1,0,21,.2,21,atrium);
  box('Nordflur',0,fy-.09,-13.5,33,.18,6,hall);box('Südflur',0,fy-.09,13.5,33,.18,6,hall);
  box('Westflur',-13.5,fy-.09,0,6,.18,30,hall);box('Ostflur',13.5,fy-.09,0,6,.18,30,hall);
@@ -118,7 +136,7 @@ for(let i=0;i<=12;i++){
  const step2=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step2.position.set(-10,y2,z2);step2.castShadow=true;step2.receiveShadow=true;scene.add(step2)
 }
 // Das Mixamo-Rig des Spielers erhält eine prozedurale Idle-, Lauf- und Sprintpose.
-const player=new THREE.Group();scene.add(player);player.position.set(-18,0,15);
+const player=new THREE.Group();scene.add(player);player.position.set(-34.5,0,15);
 let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
 function makeRig(model){
  const names=['Hips','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm'];
@@ -128,22 +146,23 @@ function makeRig(model){
 function poseRig(rig,mode,time,phase=0){
  if(!rig)return;
  const moving=mode==='walk'||mode==='run',running=mode==='run';
- const rate=running?15:7.5,amp=running?1.08:.72;
+ const rate=running?16:8,amp=running?1.38:.96;
  const swing=moving?Math.sin(time*rate+phase):Math.sin(time*1.6+phase)*.035;
  const b=rig.bones,axisX=new THREE.Vector3(1,0,0),axisZ=new THREE.Vector3(0,0,1);
  for(const item of Object.values(b)){item.bone.quaternion.copy(item.quat);item.bone.position.copy(item.pos)}
  const turn=(name,axis,angle)=>{const item=b[name];if(item&&angle)item.bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,angle))};
  // Die Beine schwingen gegengleich; die Knie heben beim Schritt sichtbar an.
  turn('LeftUpLeg',axisX,swing*amp);turn('RightUpLeg',axisX,-swing*amp);
- turn('LeftLeg',axisX,Math.max(0,-swing)*(running?.82:.55));turn('RightLeg',axisX,Math.max(0,swing)*(running?.82:.55));
+ turn('LeftLeg',axisX,Math.max(0,-swing)*(running?1.05:.78));turn('RightLeg',axisX,Math.max(0,swing)*(running?1.05:.78));
  // T-Pose-Arme werden abgesenkt und schwingen passend zum Schritt mit.
  turn('LeftArm',axisZ,1.08);turn('RightArm',axisZ,-1.08);
- turn('LeftArm',axisX,-swing*(running?.5:.34));turn('RightArm',axisX,swing*(running?.5:.34));
+ turn('LeftArm',axisX,-swing*(running?.78:.58));turn('RightArm',axisX,swing*(running?.78:.58));
  turn('LeftForeArm',axisX,-.22+Math.max(0,-swing)*.32);turn('RightForeArm',axisX,-.22+Math.max(0,swing)*.32);
  turn('Hips',axisZ,moving?swing*.045:Math.sin(time*1.6+phase)*.018);
- if(b.Hips)b.Hips.bone.position.y=b.Hips.pos.y+(moving?Math.abs(Math.sin(time*rate*2+phase))*(running?.13:.075):Math.sin(time*1.6+phase)*.025);
+ if(b.Hips)b.Hips.bone.position.y=b.Hips.pos.y+(moving?Math.abs(Math.sin(time*rate*2+phase))*(running?.16:.09):Math.sin(time*1.6+phase)*.025);
  if(b.Head)turn('Head',axisX,moving?-swing*.035:Math.sin(time*1.6+phase)*.012);
- rig.model.position.y=rig.baseY+(moving?Math.max(0,Math.sin(time*rate*2+phase))*(running?.09:.04):0);
+ rig.model.position.y=rig.baseY+(moving?Math.max(0,Math.sin(time*rate*2+phase))*(running?.14:.07):0);
+ rig.model.rotation.x=moving?(running?.09:.035):0;
 }new GLTFLoader().load('./assets/karsten.glb',g=>{
  const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);
  mixer=new THREE.AnimationMixer(model);playerRig=makeRig(model);
@@ -172,7 +191,7 @@ const objectives=[
 ];
 const objectiveMeshes=[];objectives.forEach((o,i)=>{const fy=o.level*FLOOR_HEIGHT,group=new THREE.Group();group.position.set(o.x,fy+.1,o.z);levelGroups[o.level].add(group);const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.16,24),mat(0x435052));base.position.y=.08;group.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0xffa43f,emissive:0xd45c18,emissiveIntensity:1.6,roughness:.3}));orb.position.y=1.25;group.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,8,36),new THREE.MeshBasicMaterial({color:0xffb24f}));ring.rotation.x=Math.PI/2;ring.position.y=.22;group.add(ring);box('Aufgabenschild',o.x,fy+.82,o.z-.65,1.65,.52,.12,chalk,false,o.level);label(o.subject,o.x,fy+1.95,o.z-.75,0x20303a,o.level);objectiveMeshes.push({group,orb,done:false})});
 // Exit marker (inactive until all tasks are solved).
-const exit=new THREE.Group();exit.position.set(-18,0,15);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
+const exit=new THREE.Group();exit.position.set(-34.5,0,15);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
 const keys={};let started=false,quizOpen=false,completed=0,lastTime=0,toastTimer=0,currentFloor=0;levelGroups.forEach((g,i)=>g.visible=i===0);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus({preventScroll:true})};
@@ -182,7 +201,7 @@ function interact(){const n=nearest();if(!n){showToast('Hier gibt es gerade nich
 function openQuiz(i){quizOpen=true;const o=objectives[i];document.querySelector('#subject').textContent=o.subject;document.querySelector('#question').textContent=o.q;document.querySelector('#result').textContent='';document.querySelector('#closeQuiz').classList.add('hidden');const list=document.querySelector('#answers');list.innerHTML='';o.answers.forEach((a,j)=>{const b=document.createElement('button');b.className='answer';b.textContent='ABC'[j]+'  '+a;b.onclick=()=>{if(j===o.correct){document.querySelector('#result').textContent='Richtig! Aufgabe erledigt.';document.querySelector('#result').style.color='#3d7548';objectiveMeshes[i].done=true;objectiveMeshes[i].orb.material.color.set(0x65b983);objectiveMeshes[i].orb.material.emissive.set(0x237742);completed++;updateProgress();[...list.children].forEach(x=>x.disabled=true);document.querySelector('#closeQuiz').classList.remove('hidden')}else{document.querySelector('#result').textContent='Noch nicht. Versuch es noch einmal.';document.querySelector('#result').style.color='#a53a35'}};list.appendChild(b)});document.querySelector('#quiz').style.display='grid'}
 document.querySelector('#closeQuiz').onclick=()=>{document.querySelector('#quiz').style.display='none';quizOpen=false};
 function updateProgress(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('done',i<completed));document.querySelector('#taskline').textContent=completed===3?'Alle Aufgaben erledigt – zum Ausgang!':`${completed} von 3 Aufgaben erledigt`}
-function blocked(x,z){if(Math.abs(x)>26.9||Math.abs(z)>26.9)return true;for(const w of walls){if(Math.abs(x-w.x)<w.hx+.35&&Math.abs(z-w.z)<w.hz+.35)return true}return false}
+function blocked(x,z){if(Math.abs(x)>39||Math.abs(z)>39)return true;if(currentFloor>0&&(Math.abs(x)>27.2||Math.abs(z)>27.2))return true;for(const o of campusObstacles){if(Math.hypot(x-o.x,z-o.z)<o.r+.38)return true}for(const w of walls){if(Math.abs(x-w.x)<w.hx+.35&&Math.abs(z-w.z)<w.hz+.35)return true}return false}
 function updateElevation(){
  let height=null;const x=player.position.x,z=player.position.z;
  if(Math.abs(x+13.5)<1.35&&z>=-4.4&&z<=4.4)height=Math.max(0,Math.min(FLOOR_HEIGHT,(4.2-z)/8.4*FLOOR_HEIGHT));
