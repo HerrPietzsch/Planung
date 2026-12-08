@@ -53,6 +53,8 @@ try{
  const loadNote=document.querySelector('#loading');loadNote.textContent='2D-Karte aktiv · 3D-Beschleunigung nicht verfügbar';loadNote.style.display='block';
  console.warn('WebGL nicht verfügbar; 2D-Kartenansicht aktiv.',error);
 }
+renderer.domElement.tabIndex=0;renderer.domElement.style.outline='none';renderer.domElement.addEventListener('pointerdown',()=>renderer.domElement.focus({preventScroll:true}));
+addEventListener('blur',()=>{for(const key of Object.keys(keys))keys[key]=false});
 scene.add(new THREE.HemisphereLight(0xf5f2e9,0x697176,2.1));const sun=new THREE.DirectionalLight(0xffefd7,2.3);sun.position.set(-12,22,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
 const mat=(color,rough=.88)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const concrete=mat(0x929797), concrete2=mat(0x777e80), floorMat=mat(0xc6c5bd), tile=mat(0xb7bbb8), dark=mat(0x3c474b), glass=new THREE.MeshStandardMaterial({color:0x8db5b8,roughness:.24,metalness:.1,transparent:true,opacity:.66}), wood=mat(0x997953), orange=mat(0xef9946), chalk=mat(0xeee9db), teal=mat(0x5c8587);
@@ -116,7 +118,7 @@ for(let i=0;i<=12;i++){
  const step2=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.76),concrete2);step2.position.set(-10,y2,z2);step2.castShadow=true;step2.receiveShadow=true;scene.add(step2)
 }
 // Das Mixamo-Rig des Spielers erhält eine prozedurale Idle-, Lauf- und Sprintpose.
-const player=new THREE.Group();scene.add(player);player.position.set(-23,0,14.6);
+const player=new THREE.Group();scene.add(player);player.position.set(-18,0,15);
 let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
 function makeRig(model){
  const names=['Hips','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm'];
@@ -165,10 +167,10 @@ const objectives=[
 ];
 const objectiveMeshes=[];objectives.forEach((o,i)=>{const fy=o.level*FLOOR_HEIGHT,group=new THREE.Group();group.position.set(o.x,fy+.1,o.z);levelGroups[o.level].add(group);const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.16,24),mat(0x435052));base.position.y=.08;group.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0xffa43f,emissive:0xd45c18,emissiveIntensity:1.6,roughness:.3}));orb.position.y=1.25;group.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,8,36),new THREE.MeshBasicMaterial({color:0xffb24f}));ring.rotation.x=Math.PI/2;ring.position.y=.22;group.add(ring);box('Aufgabenschild',o.x,fy+.82,o.z-.65,1.65,.52,.12,chalk,false,o.level);label(o.subject,o.x,fy+1.95,o.z-.75,0x20303a,o.level);objectiveMeshes.push({group,orb,done:false})});
 // Exit marker (inactive until all tasks are solved).
-const exit=new THREE.Group();exit.position.set(-23,0,14.6);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
+const exit=new THREE.Group();exit.position.set(-18,0,15);levelGroups[0].add(exit);const exitRing=new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,32),new THREE.MeshStandardMaterial({color:0x62a377,emissive:0x235c36,emissiveIntensity:.7}));exitRing.position.y=1.25;exitRing.rotation.y=Math.PI/2;exit.add(exitRing);
 const keys={};let started=false,quizOpen=false,completed=0,lastTime=0,toastTimer=0,currentFloor=0;levelGroups.forEach((g,i)=>g.visible=i===0);
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.code==='Space'&&started&&!quizOpen&&!jumping&&jumpAction){jumping=true;jumpAction.reset().play()}if(e.key.toLowerCase()==='e'&&started&&!quizOpen)interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus()};
+document.querySelector('#startBtn').onclick=()=>{started=true;document.querySelector('#start').classList.add('hidden');renderer.domElement.focus({preventScroll:true})};
 function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;el.style.transform='translate(-50%,0)';toastTimer=2.2}
 function nearest(){let best=null,dist=2.5;for(let i=0;i<objectives.length;i++){if(objectiveMeshes[i].done||objectives[i].level!==currentFloor)continue;const o=objectives[i],d=Math.hypot(player.position.x-o.x,player.position.z-o.z);if(d<dist){best={type:'task',index:i};dist=d}}if(currentFloor===0){const d=Math.hypot(player.position.x-exit.position.x,player.position.z-exit.position.z);if(d<2.1&&completed===3)best={type:'exit'}}for(const npc of npcs){if(npc.level!==currentFloor)continue;const d=Math.hypot(player.position.x-npc.root.position.x,player.position.z-npc.root.position.z);if(d<1.8&&d<dist){best={type:'npc',npc};dist=d}}return best}
 function interact(){const n=nearest();if(!n){showToast('Hier gibt es gerade nichts zu erledigen.');return}if(n.type==='npc'){showToast(n.npc.dialogue);return}if(n.type==='exit'){document.querySelector('#start').classList.remove('hidden');document.querySelector('#start .eyebrow').textContent='Mission geschafft';document.querySelector('#start h1').innerHTML='Karsten ist<br>pünktlich.';document.querySelector('#start p').textContent='Alle Aufgaben sind erledigt. Der Schultag kann beginnen!';document.querySelector('#startBtn').textContent='Nochmal spielen';document.querySelector('#startBtn').onclick=()=>location.reload();return}openQuiz(n.index)}
