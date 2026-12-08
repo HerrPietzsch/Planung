@@ -122,24 +122,29 @@ const player=new THREE.Group();scene.add(player);player.position.set(-18,0,15);
 let mixer=null,jumpAction=null,playerRig=null,jumping=false,modelReady=false;
 function makeRig(model){
  const names=['Hips','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm'];
- const bones={};for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,rot:bone.rotation.clone(),pos:bone.position.clone()}}
- return{model,bones,baseY:model.position.y}
+ const bones={};for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,quat:bone.quaternion.clone(),pos:bone.position.clone()}}
+ return{model,bones,baseY:model.position.y};
 }
 function poseRig(rig,mode,time,phase=0){
- if(!rig)return;const moving=mode==='walk'||mode==='run',running=mode==='run',rate=running?13:8,amp=running?.78:.48,swing=moving?Math.sin(time*rate+phase):Math.sin(time*1.6+phase)*.025;
- for(const item of Object.values(rig.bones)){item.bone.rotation.copy(item.rot);item.bone.position.copy(item.pos)}
- const b=rig.bones;
- if(b.LeftUpLeg)b.LeftUpLeg.bone.rotation.x=b.LeftUpLeg.rot.x+swing*amp;
- if(b.RightUpLeg)b.RightUpLeg.bone.rotation.x=b.RightUpLeg.rot.x-swing*amp;
- if(b.LeftLeg)b.LeftLeg.bone.rotation.x=b.LeftLeg.rot.x+Math.max(0,-swing)*.75;
- if(b.RightLeg)b.RightLeg.bone.rotation.x=b.RightLeg.rot.x+Math.max(0,swing)*.75;
- if(b.LeftArm){b.LeftArm.bone.rotation.z=b.LeftArm.rot.z+.85+(moving?-swing*.18:0);b.LeftArm.bone.rotation.x=b.LeftArm.rot.x+swing*.32}
- if(b.RightArm){b.RightArm.bone.rotation.z=b.RightArm.rot.z-.85+(moving?-swing*.18:0);b.RightArm.bone.rotation.x=b.RightArm.rot.x-swing*.32}
- if(b.LeftForeArm)b.LeftForeArm.bone.rotation.x=b.LeftForeArm.rot.x-.12+(moving?Math.max(0,-swing)*.18:0);
- if(b.RightForeArm)b.RightForeArm.bone.rotation.x=b.RightForeArm.rot.x-.12+(moving?Math.max(0,swing)*.18:0);
- if(b.Hips)b.Hips.bone.position.y=b.Hips.pos.y+(moving?Math.abs(Math.sin(time*rate*2+phase))*(running?.075:.045):Math.sin(time*1.6+phase)*.018);
-}
-new GLTFLoader().load('./assets/karsten.glb',g=>{
+ if(!rig)return;
+ const moving=mode==='walk'||mode==='run',running=mode==='run';
+ const rate=running?15:7.5,amp=running?1.08:.72;
+ const swing=moving?Math.sin(time*rate+phase):Math.sin(time*1.6+phase)*.035;
+ const b=rig.bones,axisX=new THREE.Vector3(1,0,0),axisZ=new THREE.Vector3(0,0,1);
+ for(const item of Object.values(b)){item.bone.quaternion.copy(item.quat);item.bone.position.copy(item.pos)}
+ const turn=(name,axis,angle)=>{const item=b[name];if(item&&angle)item.bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,angle))};
+ // Die Beine schwingen gegengleich; die Knie heben beim Schritt sichtbar an.
+ turn('LeftUpLeg',axisX,swing*amp);turn('RightUpLeg',axisX,-swing*amp);
+ turn('LeftLeg',axisX,Math.max(0,-swing)*(running?.82:.55));turn('RightLeg',axisX,Math.max(0,swing)*(running?.82:.55));
+ // T-Pose-Arme werden abgesenkt und schwingen passend zum Schritt mit.
+ turn('LeftArm',axisZ,1.08);turn('RightArm',axisZ,-1.08);
+ turn('LeftArm',axisX,-swing*(running?.5:.34));turn('RightArm',axisX,swing*(running?.5:.34));
+ turn('LeftForeArm',axisX,-.22+Math.max(0,-swing)*.32);turn('RightForeArm',axisX,-.22+Math.max(0,swing)*.32);
+ turn('Hips',axisZ,moving?swing*.045:Math.sin(time*1.6+phase)*.018);
+ if(b.Hips)b.Hips.bone.position.y=b.Hips.pos.y+(moving?Math.abs(Math.sin(time*rate*2+phase))*(running?.13:.075):Math.sin(time*1.6+phase)*.025);
+ if(b.Head)turn('Head',axisX,moving?-swing*.035:Math.sin(time*1.6+phase)*.012);
+ rig.model.position.y=rig.baseY+(moving?Math.max(0,Math.sin(time*rate*2+phase))*(running?.09:.04):0);
+}new GLTFLoader().load('./assets/karsten.glb',g=>{
  const model=g.scene;model.scale.setScalar(1.7);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});player.add(model);
  mixer=new THREE.AnimationMixer(model);playerRig=makeRig(model);
  const jumpClip=g.animations.find(a=>/spring|jump|hop/i.test(a.name));
