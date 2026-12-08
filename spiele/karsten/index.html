@@ -173,7 +173,7 @@ function makeRig(model){
  const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftShoulder','RightShoulder'];
  const bones={};
  for(const name of names){const bone=model.getObjectByName('mixamorig:'+name);if(bone)bones[name]={bone,quat:bone.quaternion.clone(),pos:bone.position.clone()}}
- return{model,bones,baseY:model.position.y,baseRotation:model.rotation.clone()};
+ return{model,bones,basePosition:model.position.clone(),baseRotation:model.rotation.clone()};
 }
 function poseRig(rig,mode,time,phase=0){
  if(!rig)return;
@@ -181,7 +181,7 @@ function poseRig(rig,mode,time,phase=0){
  const rate=running?10.5:7.2,cycle=time*rate+phase,step=Math.sin(cycle);
  const b=rig.bones,axisX=new THREE.Vector3(1,0,0),axisY=new THREE.Vector3(0,1,0),axisZ=new THREE.Vector3(0,0,1);
  for(const item of Object.values(b)){item.bone.quaternion.copy(item.quat);item.bone.position.copy(item.pos)}
- rig.model.position.y=rig.baseY;
+ rig.model.position.copy(rig.basePosition);
  rig.model.rotation.copy(rig.baseRotation);
  const turn=(name,axis,angle)=>{const item=b[name];if(item&&angle)item.bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis,angle))};
  if(moving){
@@ -197,15 +197,18 @@ function poseRig(rig,mode,time,phase=0){
   turn('Hips',axisZ,step*.055);turn('Spine',axisZ,-step*.035);turn('Spine1',axisZ,-step*.025);
   turn('Head',axisX,-step*.025);
   // Die Bewegung des ganzen Rumpfs bleibt auch dann sichtbar, wenn ein Rig-Knochen anders benannt ist.
-  rig.model.position.y=rig.baseY+Math.max(0,Math.sin(cycle*2))*(running?.24:.15);
-  rig.model.rotation.x=rig.baseRotation.x-(running?.16:.09);
-  rig.model.rotation.z=rig.baseRotation.z+Math.sin(cycle)*.09;
+  // Großer, gut sichtbarer Körpereinsatz für die comicartige Lauf- und Sprintbewegung.
+  rig.model.position.x=rig.basePosition.x+Math.sin(cycle)*.2;
+  rig.model.position.y=rig.basePosition.y+Math.max(0,Math.sin(cycle*2))*(running?.62:.4);
+  rig.model.position.z=rig.basePosition.z+Math.cos(cycle*2)*(running?.11:.06);
+  rig.model.rotation.x=rig.baseRotation.x-(running?.3:.2);
+  rig.model.rotation.z=rig.baseRotation.z+Math.sin(cycle)*(running?.24:.16);
  }else{
   const breathe=Math.sin(time*1.7+phase);
   turn('LeftArm',axisZ,.95);turn('RightArm',axisZ,-.95);
   turn('LeftForeArm',axisX,-.12);turn('RightForeArm',axisX,-.12);
   turn('Hips',axisZ,breathe*.018);turn('Spine',axisZ,-breathe*.012);
-  rig.model.position.y=rig.baseY+Math.max(0,breathe)*.025;
+  rig.model.position.y=rig.basePosition.y+Math.max(0,breathe)*.04;
  }
 }
 new GLTFLoader().load('./assets/karsten.glb',g=>{
