@@ -4,7 +4,7 @@ Eine GitHub-Pages-Website zum Sammeln und Ordnen von Unterrichtsplanungen nach F
 
 - **Geschichte:** Klassen 8, 9 und Jahrgang 12
 - **Deutsch:** Klassen 5, 7, 9 und Jahrgang 11
-- **Vollständig abgelegte Planungen:** Deutsch, Klasse 9, 14. Dezember 2026 – „Vorurteile in Bild 3“; Geschichte, Jahrgang 12, 7. Dezember 2026 – „Geschichtskultur, Erinnerung und Identität“
+- **Vollständig abgelegte Planungen:** Geschichte, Klasse 8 – „Märzrevolution 1848: Eine Karikatur untersuchen“; Deutsch, Klasse 9, 14. Dezember 2026 – „Vorurteile in Bild 3“; Geschichte, Jahrgang 12, 7. Dezember 2026 – „Geschichtskultur, Erinnerung und Identität“
 
 Detailplanungen enthalten Lernziele, Verlaufsplanung, konkrete Arbeitsaufträge, Materialien und Erwartungshorizonte.
 
