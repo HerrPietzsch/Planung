@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/site.css?v=kompakt">
 <style>
 :root{--blue:#205d9e;--ink:#21374a;--sub:#576c7d;--line:#d5dde6;--pale:#fbf9e3;--mark:#e3effb;--green:#1d6b5b}
-body{background:#f3f5f9;color:var(--ink);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif}
+body{background:#f3f5f9;color:var(--ink);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif} .btn:disabled{opacity:.52;cursor:not-allowed}
 .site-header{max-width:1660px;background:#fff}.site-header nav a[aria-current]{color:#145c94;font-weight:800}
 main{max-width:1660px;margin:auto;padding:20px 2.3% 70px}
 h1{font-size:clamp(1.65rem,2.1vw,2.1rem);margin:.35rem 0}.intro{color:var(--sub);max-width:900px}
@@ -64,6 +64,32 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
 .thresholds input{width:78px}
 .note{padding:10px 12px;background:#f0f5f8;border-left:3px solid #7595ac;border-radius:4px;font-size:.85rem;color:#455d71;margin-top:12px}
 .grade-line{font-weight:700;margin:5px 0}
+.student-feedback{border-color:#b9d1e4;background:#fff}
+.feedback-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.feedback-heading h2{margin:0 0 4px;font-size:1.28rem}
+.feedback-hint{color:#607386;font-size:.84rem;margin:6px 0 14px}
+.feedback-pending{border:1px dashed #b3c6d6;padding:14px;border-radius:8px;color:#526c82;background:#f8fbfd}
+.report-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:12px 0 18px;padding-bottom:15px;border-bottom:1px solid #d6e0e9}
+.report-kicker{font-size:.77rem;letter-spacing:.11em;color:#56738c;font-weight:750}
+.report-header h3{margin:5px 0 6px;font-size:1.25rem}
+.report-work{color:#4d6271}.report-identity{font-size:.88rem;margin-top:6px;color:#466379}
+.report-grade{padding:10px 24px;text-align:center;border-radius:9px;border:1px solid #b5cce0;background:#edf5fc;white-space:nowrap;min-width:135px}
+.report-grade span{display:block;color:#56718a;font-size:.82rem;font-weight:650}
+.report-grade strong{display:block;color:#174e83;font-size:2.4rem;line-height:1.18}
+.report-grade small{display:block;color:#53697a;font-size:.84rem}
+.feedback-paragraphs{font-size:1rem;line-height:1.65;max-width:980px}
+.feedback-paragraphs p{margin:0 0 13px}
+.feedback-teacher-note{padding:10px 13px;background:#f2f6fa;border-left:3px solid #5d82a6;font-size:.96rem;line-height:1.55;white-space:pre-wrap}
+@media print{
+ body:not(.print-matrix) .site-header,body:not(.print-matrix) main>:not(#student-feedback){display:none!important}
+ body:not(.print-matrix) #student-feedback{display:block!important;margin:0!important;padding:5mm 1mm!important;border:0!important;box-shadow:none!important}
+ body:not(.print-matrix) #student-feedback .feedback-actions,body:not(.print-matrix) #student-feedback .feedback-hint,body:not(.print-matrix) #feedback-pending{display:none!important}
+ body:not(.print-matrix) #feedback-report{display:block!important}
+ body:not(.print-matrix) .report-header{margin-top:0}
+ body:not(.print-matrix) .feedback-paragraphs{font-size:11pt;line-height:1.5}
+ body.print-matrix #student-feedback{display:none!important}
+}
+
 @media(max-width:850px){.overview{grid-template-columns:repeat(2,minmax(120px,1fr))}.matrix{min-width:950px}.desc-grid{grid-template-columns:repeat(3,minmax(130px,1fr))}main{padding:16px 3% 60px}}
 @media(max-width:500px){.overview{gap:7px}.metric{padding:10px}.fields{width:100%}input[type=text]{min-width:0;width:100%}.fields .field{flex:1}.desc-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}
 @media print{body{background:white;color:black}.site-header,.crumbs,.actions,.settings,.hint,.state .no-print{display:none!important}main{max-width:100%;padding:0 8px}.panel2{box-shadow:none;padding:7px;border:0;margin:5px 0}.overview{grid-template-columns:repeat(4,1fr);margin:3px 0}.metric{padding:8px}.metric .big{font-size:16pt}.section-head{margin-top:11px;padding:7px}.matrix-scroll{overflow:visible}.matrix{min-width:0;font-size:8pt;table-layout:fixed}.matrix thead .criterion-col{width:24%}.matrix thead .score-col{width:7.6%}.matrix th,.matrix td{border-color:#aaa}.matrix .point{height:33px}.score-btn .circle{width:12px;height:12px}.score-btn[aria-pressed=true] .circle{border-width:4px}.score-btn .count{font-size:6pt}.matrix .criterion{padding:5px}.matrix .criterion small{font-size:6pt}.descriptor{display:none!important}.state{display:none}.progress{display:none}.field input,.field textarea{border:0;border-bottom:1px solid #999;padding:2px}}
@@ -85,7 +111,8 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
     <button class="btn" id="toggle-desc" type="button" aria-pressed="true">Beschreibungen ausblenden</button>
     <button class="btn" id="reset" type="button">Neue Bewertung</button>
     <button class="btn" id="csv" type="button">CSV exportieren</button>
-    <button class="btn primary" id="print" type="button">Drucken / PDF</button>
+    <button class="btn" id="print-matrix" type="button">Lehrermatrix drucken</button>
+    <button class="btn primary" id="print" type="button" disabled>Schülerrückmeldung drucken / PDF</button>
   </div>
  </div>
  <div class="overview" aria-live="polite">
@@ -99,6 +126,24 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  <div class="note"><strong>Bewertungslogik:</strong> Die Kriterien aus dem schulischen Raster werden einzeln mit ihren maximalen BE bewertet. Erst nach allen zehn Wertungen erscheint eine Note. Die Note wird nach der <strong>verbindlichen Punktetabelle für die Klassen 5 bis 10 des Gymnasiums Dresden-Pieschen (GLK-Beschluss vom 13.08.2026)</strong> berechnet. Kein Schülerdatensatz wird an einen Server gesendet.</div>
 </section>
 <div id="sections"></div>
+<section class="panel2 student-feedback" id="student-feedback" aria-labelledby="student-feedback-title">
+ <div class="feedback-heading">
+   <div><h2 id="student-feedback-title">Schülerrückmeldung zum Aufsatz</h2><p class="feedback-hint">Nur die Note und der aus den Kriterien abgeleitete Rückmeldungstext werden ausgegeben – keine Bewertungsmatrix.</p></div>
+   <div class="actions feedback-actions">
+     <button id="copy-feedback" class="btn" type="button" disabled>Rückmeldung kopieren</button>
+   </div>
+ </div>
+ <div id="feedback-pending" class="feedback-pending">Bitte bewerte alle zehn Kriterien. Anschließend erscheint hier die persönliche Rückmeldung.</div>
+ <div id="feedback-report" hidden>
+   <div class="report-header">
+     <div><div class="report-kicker">DEUTSCH · KLASSE 9</div><h3>Rückmeldung zur literarischen Erörterung</h3><div class="report-work">Julia Franck: <em>Streuselschnecke</em></div><div id="feedback-pupil" class="report-identity"></div></div>
+     <div class="report-grade"><span>Deine Note</span><strong id="feedback-grade">–</strong><small id="feedback-score"></small></div>
+   </div>
+   <div id="feedback-paragraphs" class="feedback-paragraphs"></div>
+   <p id="feedback-teacher-note" class="feedback-teacher-note" hidden></p>
+ </div>
+ <p class="feedback-hint">Die Formulierungen beruhen auf den vergebenen BE; sie können keine konkreten Textfehler erkennen. Ergänze deshalb bei Bedarf unten eine genaue Beobachtung aus dem Aufsatz. Der Zusatz wird auf dem Schülerblatt mitgedruckt.</p>
+</section>
 <section class="panel2 settings">
  <details id="scale-settings" open>
   <summary>Verbindlicher Notenschlüssel · Klassen 5 bis 10</summary>
@@ -120,8 +165,8 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  </details>
 </section>
 <section class="panel2">
- <label class="field" for="comment">Individuelle Rückmeldung (optional)</label>
- <textarea id="comment" placeholder="Stärken, nächster Lernschritt, Hinweise für die Überarbeitung ..."></textarea>
+ <label class="field" for="comment">Konkreter Hinweis aus dem Aufsatz (erscheint auf dem Schülerblatt)</label>
+ <textarea id="comment" placeholder="Zum Beispiel: In deinem zweiten Argument fehlt nach dem Zitat die Deutung. Überarbeite die Textstelle auf Seite …"></textarea>
  <p class="hint">Datenschutz: Schülerkürzel und Rückmeldungen bleiben in dieser geöffneten Browserseite. Sie werden nicht automatisch gespeichert. Bei Bedarf die Bewertung als CSV exportieren oder als PDF drucken.</p>
 </section>
 </main>
@@ -255,6 +300,88 @@ function render(){
  });
  if(!document.getElementById("toggle-desc").getAttribute("aria-pressed")||document.getElementById("toggle-desc").getAttribute("aria-pressed")==="false")host.classList.add("hide-descriptions");
 }
+
+var commentSnippets={
+ A1:{good:"Du führst die Leserinnen und Leser mit einer passenden Einleitung zur literarischen Streitfrage.",medium:"Deine Einleitung führt zur Streitfrage, könnte den Deutungskonflikt zwischen Nähe und Fremdheit aber genauer zuspitzen.",low:"Deine Einleitung ist noch nicht ausreichend auf die literarische Streitfrage ausgerichtet. Nenne Autorin, Titel und Textsorte und führe von der Beziehung der Figuren gezielt zur Streitfrage hin."},
+ A2:{good:"Du erfasst die widersprüchliche Entwicklung der Vater-Tochter-Beziehung überzeugend.",medium:"Du verstehst die Beziehung zwischen Vater und Tochter im Wesentlichen. Gehe noch genauer auf Veränderungen und Widersprüche zwischen ihren Begegnungen ein.",low:"Die Entwicklung der Vater-Tochter-Beziehung wird noch zu lückenhaft oder unzutreffend dargestellt. Unterscheide die frühen Begegnungen, die Zeit der Krankheit und den Abschied und achte darauf, was der Text tatsächlich über ihre Nähe sagt."},
+ A3:{good:"Du beziehst die Erzählweise und literarische Gestaltung sinnvoll in deine Deutung ein.",medium:"Du erkennst einzelne literarische Gestaltungsmittel, erklärst ihre Bedeutung für die Beziehung aber noch nicht durchgehend.",low:"Die literarische Gestaltung wird noch zu wenig gedeutet. Erkläre, weshalb die Vaterrolle erst am Ende offengelegt wird und welche Bedeutung die Streuselschnecken für die Beziehung haben könnten. Benenne Erzählmittel nicht nur, sondern erläutere ihre Wirkung."},
+ A4:{good:"Du stellst unterschiedliche Deutungen schlüssig gegenüber und gewichtest deine Argumente.",medium:"Du entwickelst nachvollziehbare Argumente. Stelle Gegenpositionen noch deutlicher gegenüber und begründe genauer, welche Deutung stärker überzeugt.",low:"Die Argumentation bleibt noch zu häufig bei Behauptungen stehen oder wägt die unterschiedlichen Positionen nicht ausreichend ab. Entwickle sowohl Argumente für Nähe als auch für Fremdheit, verknüpfe sie logisch und begründe ihre jeweilige Überzeugungskraft."},
+ A5:{good:"Du wählst aussagekräftige Textbelege aus und verbindest sie mit einer eigenen Deutung.",medium:"Du nutzt Textbelege, aber nicht jeder Beleg wird ausreichend erklärt und auf die Streitfrage bezogen. Ergänze nach jedem Beleg deine Deutung.",low:"Deine Argumente sind noch nicht ausreichend durch den literarischen Text abgesichert. Belege jede wichtige Behauptung durch eine passende Textstelle, deute diese und erkläre ausdrücklich, was sie für die Streitfrage beweist."},
+ A6:{good:"Du gelangst zu einem überzeugend begründeten und differenzierten Schlussurteil.",medium:"Dein Schlussurteil ist erkennbar, berücksichtigt die Gegenposition aber noch zu wenig. Gewichte die wichtigsten Argumente, bevor du dich festlegst.",low:"Am Schluss fehlt noch eine nachvollziehbar begründete Antwort auf die Streitfrage. Fasse nicht nur den Inhalt zusammen, sondern entscheide begründet, ob Nähe oder Fremdheit insgesamt überwiegt."},
+ A7:{good:"Deine Gedanken sind klar gegliedert und gut miteinander verbunden.",medium:"Die Grundstruktur ist erkennbar. Verbinde die Argumente durch deutlichere Übergänge und vermeide gedankliche Sprünge.",low:"Der Aufbau deines Aufsatzes ist noch schwer nachvollziehbar. Trenne Einleitung, argumentativen Hauptteil und Schluss und ordne die Argumente nach dem Sanduhr- oder Ping-Pong-Prinzip."},
+ B1:{good:"Die Rechtschreibung ist insgesamt sicher.",medium:"In der Rechtschreibung zeigen sich noch Unsicherheiten. Kontrolliere bei der Überarbeitung besonders die Wortschreibung sowie Groß- und Kleinschreibung.",low:"Deine Rechtschreibung weist noch deutliche Unsicherheiten auf. Überprüfe Wortschreibung, Groß- und Kleinschreibung sowie Getrennt- und Zusammenschreibung systematisch."},
+ B2:{good:"Die Zeichensetzung ist überwiegend sicher.",medium:"Bei der Zeichensetzung gibt es noch Unsicherheiten, insbesondere bei Satzgefügen und Zitaten. Prüfe Kommas und Anführungszeichen gezielt.",low:"Die Zeichensetzung erschwert stellenweise das Lesen. Kontrolliere insbesondere Kommas zwischen Haupt- und Nebensätzen sowie die Zeichensetzung bei direkten Zitaten."},
+ B3:{good:"Dein Satzbau und die grammatischen Formen sind weitgehend sicher.",medium:"Bei Satzbau und grammatischen Formen gibt es noch Ungenauigkeiten. Prüfe Tempus, Satzanschlüsse und die Übereinstimmung von Subjekt und Prädikat.",low:"Grammatische Fehler beeinträchtigen die Verständlichkeit noch deutlich. Kontrolliere vollständige Sätze, Satzbau, Zeitformen, Kasus und die Übereinstimmung von Satzgliedern."}
+};
+function scoreRatio(item){return val[item.id]/item.max;}
+function feedbackText(){
+ var rated=data.every(function(it){return Object.prototype.hasOwnProperty.call(val,it.id);});
+ if(!rated)return null;
+ var ranked=data.map(function(it){return {it:it,ratio:scoreRatio(it)};});
+ var strong=ranked.filter(function(x){return x.ratio>=.79;}).sort(function(a,b){
+  return (b.ratio-a.ratio)||({A4:0,A5:1,A3:2,A2:3,A6:4,A1:5,A7:6,B3:7,B1:8,B2:9}[a.it.id]-{A4:0,A5:1,A3:2,A2:3,A6:4,A1:5,A7:6,B3:7,B1:8,B2:9}[b.it.id]);
+ }).slice(0,2);
+ var weaknesses=ranked.filter(function(x){return x.ratio<.79;});
+ var rankWeight={A4:1.3,A5:1.3,A3:1.15,A2:1.1,A6:1.1,A1:.9,A7:1,B1:1,B2:1,B3:1.05};
+ weaknesses.sort(function(a,b){return (1-b.ratio)*rankWeight[b.it.id]-(1-a.ratio)*rankWeight[a.it.id];});
+ var content=weaknesses.filter(function(x){return x.it.group==="A";}).slice(0,3);
+ var language=weaknesses.filter(function(x){return x.it.group==="B";}).slice(0,2);
+ var intro;
+ if(strong.length){intro="Bei deinem Aufsatz sind folgende Leistungen besonders gelungen: "+strong.map(function(x){return commentSnippets[x.it.id].good;}).join(" ");}
+ else{intro="In deinem Aufsatz sind wichtige Anforderungen an eine literarische Erörterung noch nicht ausreichend erfüllt. Die folgenden Hinweise zeigen dir, was du gezielt verbessern kannst.";}
+ var par=[intro];
+ if(content.length){par.push("Für deine inhaltliche und argumentative Arbeit ist Folgendes wichtig: "+content.map(function(x){return x.ratio<.50?commentSnippets[x.it.id].low:commentSnippets[x.it.id].medium;}).join(" "));}
+ else{par.push("Inhaltlich gelingt dir die Auseinandersetzung mit der Streitfrage insgesamt überzeugend. Achte auch künftig darauf, unterschiedliche Deutungen am Text zu überprüfen und abzuwägen.");}
+ if(language.length){par.push("Bei der sprachlichen Richtigkeit solltest du besonders auf Folgendes achten: "+language.map(function(x){return x.ratio<.50?commentSnippets[x.it.id].low:commentSnippets[x.it.id].medium;}).join(" "));}
+ else{par.push("Bei Rechtschreibung, Zeichensetzung und Grammatik arbeitest du insgesamt sicher. Behalte deine sorgfältige Schlusskorrektur bei.");}
+ var focus=content[0]||language[0];
+ if(focus){
+  var step={A1:"Formuliere vor dem Schreiben in einem Satz, worin der Deutungskonflikt besteht.",A2:"Erstelle zunächst eine kurze Übersicht zur Entwicklung der Figurenbeziehung.",A3:"Suche zwei Erzählmittel und erkläre jeweils, wie sie die Leserwahrnehmung beeinflussen.",A4:"Notiere vor dem Schreiben mindestens zwei gegensätzliche Deutungen und ordne sie bewusst.",A5:"Überprüfe bei jedem Argument die Folge Behauptung – Beleg – Deutung – Rückbindung.",A6:"Plane vorab ein Urteil, in dem du Gegenargumente ausdrücklich abwägst.",A7:"Erstelle einen kurzen Schreibplan mit Einleitung, geordnetem Hauptteil und Schluss.",B1:"Lies deinen nächsten Text zum Schluss gezielt auf Rechtschreibfehler durch.",B2:"Kontrolliere bei der Überarbeitung zunächst alle Nebensätze und Zitate.",B3:"Prüfe jeden Satz auf Vollständigkeit, richtigen Satzbau und korrektes Tempus."};
+  par.push("Dein nächster Lernschritt: "+step[focus.it.id]);
+ }
+ return par;
+}
+function refreshStudentFeedback(){
+ var paragraphs=feedbackText();
+ var complete=!!paragraphs;
+ var report=document.getElementById("feedback-report"),pending=document.getElementById("feedback-pending");
+ report.hidden=!complete;
+ pending.hidden=complete;
+ document.getElementById("print").disabled=!complete;
+ document.getElementById("copy-feedback").disabled=!complete;
+ if(!complete){
+  var count=data.filter(function(it){return Object.prototype.hasOwnProperty.call(val,it.id);}).length;
+  pending.textContent="Noch "+(10-count)+" Kriterien bewerten. Der Text und die Note werden erst nach der vollständigen Bewertung erstellt.";
+  return;
+ }
+ var points=data.reduce(function(sum,it){return sum+val[it.id];},0);
+ var grade=scoreToGrade(points);
+ var pupil=document.getElementById("pupil").value.trim();
+ var date=document.getElementById("date").value;
+ var nameLine=pupil?"Kennzeichen: "+pupil:"";
+ if(date){var day=date.split("-");if(day.length===3)nameLine+=(nameLine?" · ":"")+"Datum: "+day[2]+"."+day[1]+"."+day[0];}
+ document.getElementById("feedback-pupil").textContent=nameLine;
+ document.getElementById("feedback-grade").textContent=String(grade);
+ document.getElementById("feedback-score").textContent=points+" von 50 BE";
+ var area=document.getElementById("feedback-paragraphs");
+ area.textContent="";
+ paragraphs.forEach(function(text){area.appendChild(tag("p","",text));});
+ var extra=document.getElementById("comment").value.trim();
+ var extraNode=document.getElementById("feedback-teacher-note");
+ extraNode.hidden=!extra;
+ extraNode.textContent=extra;
+}
+function copyReport(){
+ var paragraphs=feedbackText();if(!paragraphs)return "";
+ var points=data.reduce(function(sum,it){return sum+val[it.id];},0);
+ var id=document.getElementById("pupil").value.trim();
+ var note=document.getElementById("comment").value.trim();
+ return "Rückmeldung zur literarischen Erörterung – Julia Franck: Streuselschnecke\n"+
+ (id?"Kennzeichen: "+id+"\n":"")+
+ "Note: "+scoreToGrade(points)+" ("+points+"/50 BE)\n\n"+
+ paragraphs.join("\n\n")+(note?"\n\nPersönlicher Hinweis:\n"+note:"");
+}
+
 function update(){
  var a=0,b=0,na=0,nb=0;
  data.forEach(function(it){if(Object.prototype.hasOwnProperty.call(val,it.id)){if(it.group==="A"){a+=val[it.id];na++;}else{b+=val[it.id];nb++;}}});
@@ -271,6 +398,7 @@ function update(){
  document.getElementById("grade").textContent=done?String(g):"–";
  document.getElementById("grade-sub").textContent=done?("Gesamtleistung: "+pct.toFixed(1).replace(".",",")+" %"):"Erst nach 10 Bewertungen";
  document.getElementById("grade-box").className="metric grade"+(done?(g<=2?" good":g>=5?" warn":""):"");
+ refreshStudentFeedback();
 }
 document.getElementById("date").value=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 document.getElementById("toggle-desc").addEventListener("click",function(){
@@ -283,7 +411,29 @@ document.getElementById("reset").addEventListener("click",function(){
  if(!confirm("Alle Punktwertungen und Notizen zurücksetzen?"))return;
  val={};document.getElementById("pupil").value="";document.getElementById("comment").value="";render();update();
 });
-document.getElementById("print").addEventListener("click",function(){window.print();});
+document.getElementById("print").addEventListener("click",function(){
+ if(!feedbackText())return;
+ document.body.classList.remove("print-matrix");window.print();
+});
+document.getElementById("print-matrix").addEventListener("click",function(){
+ document.body.classList.add("print-matrix");window.print();
+});
+window.addEventListener("afterprint",function(){document.body.classList.remove("print-matrix");});
+document.getElementById("comment").addEventListener("input",refreshStudentFeedback);
+document.getElementById("pupil").addEventListener("input",refreshStudentFeedback);
+document.getElementById("date").addEventListener("change",refreshStudentFeedback);
+document.getElementById("copy-feedback").addEventListener("click",function(){
+ var text=copyReport();if(!text)return;
+ var btn=this;
+ var complete=function(){btn.textContent="Kopiert";setTimeout(function(){btn.textContent="Rückmeldung kopieren";},1600);};
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(complete,function(){fallbackCopy(text,complete);});
+ }else{fallbackCopy(text,complete);}
+});
+function fallbackCopy(text,done){
+ var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.left="-9999px";document.body.appendChild(t);t.select();
+ try{if(document.execCommand("copy"))done();}finally{t.remove();}
+}
 document.getElementById("csv").addEventListener("click",function(){
  var n=data.filter(function(x){return val[x.id]!==undefined;}).length;
  var total=data.reduce(function(s,x){return s+(val[x.id]===undefined?0:val[x.id]);},0);
