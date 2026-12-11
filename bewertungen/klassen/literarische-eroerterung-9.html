@@ -69,23 +69,27 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
 .feedback-heading h2{margin:0 0 4px;font-size:1.28rem}
 .feedback-hint{color:#607386;font-size:.84rem;margin:6px 0 14px}
 .feedback-pending{border:1px dashed #b3c6d6;padding:14px;border-radius:8px;color:#526c82;background:#f8fbfd}
-.report-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:12px 0 18px;padding-bottom:15px;border-bottom:1px solid #d6e0e9}
-.report-kicker{font-size:.77rem;letter-spacing:.11em;color:#56738c;font-weight:750}
-.report-header h3{margin:5px 0 6px;font-size:1.25rem}
-.report-work{color:#4d6271}.report-identity{font-size:.88rem;margin-top:6px;color:#466379}
-.report-grade{padding:10px 24px;text-align:center;border-radius:9px;border:1px solid #b5cce0;background:#edf5fc;white-space:nowrap;min-width:135px}
-.report-grade span{display:block;color:#56718a;font-size:.82rem;font-weight:650}
-.report-grade strong{display:block;color:#174e83;font-size:2.4rem;line-height:1.18}
-.report-grade small{display:block;color:#53697a;font-size:.84rem}
+.report-header{display:grid;gap:6px;margin:12px 0 18px;padding-bottom:12px;border-bottom:1px solid #d6e0e9}
+.report-identity-row{display:flex;align-items:baseline;gap:13px;font-size:1.04rem;line-height:1.55}
+.report-label{font-weight:650;min-width:70px;color:#3b4e60}
+.report-identity-row strong{font-weight:620}
+.report-work{color:#243b4c}
+.report-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:35px;margin-top:27px;padding-top:14px;border-top:1px solid #d6e0e9;break-inside:avoid}
+.report-grade{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.report-grade span{font-size:1rem;font-weight:650;color:#253849}
+.report-grade strong{font-size:2rem;line-height:1;font-weight:800;color:#c01624}
+.report-grade small{font-size:.84rem;color:#596a77}
+.report-signature{display:flex;flex-direction:column;align-items:center;min-width:245px;width:33%;gap:5px;font-size:.81rem;color:#53616d}
+.signature-line{width:100%;border-bottom:1px solid #293d4d;height:25px}
 .feedback-paragraphs{font-size:1rem;line-height:1.65;max-width:980px}
 .feedback-paragraphs p{margin:0 0 13px}
 .feedback-teacher-note{padding:10px 13px;background:#f2f6fa;border-left:3px solid #5d82a6;font-size:.96rem;line-height:1.55;white-space:pre-wrap}
 @media print{
  body:not(.print-matrix) .site-header,body:not(.print-matrix) main>:not(#student-feedback){display:none!important}
  body:not(.print-matrix) #student-feedback{display:block!important;margin:0!important;padding:5mm 1mm!important;border:0!important;box-shadow:none!important}
- body:not(.print-matrix) #student-feedback .feedback-actions,body:not(.print-matrix) #student-feedback .feedback-hint,body:not(.print-matrix) #feedback-pending{display:none!important}
+ body:not(.print-matrix) #student-feedback .feedback-heading,body:not(.print-matrix) #student-feedback .feedback-actions,body:not(.print-matrix) #student-feedback .feedback-hint,body:not(.print-matrix) #feedback-pending{display:none!important}
  body:not(.print-matrix) #feedback-report{display:block!important}
- body:not(.print-matrix) .report-header{margin-top:0}
+ body:not(.print-matrix) .report-header{margin-top:0} body:not(.print-matrix) .report-grade strong{color:#c01624!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} body:not(.print-matrix) .report-bottom{margin-top:18mm} body:not(.print-matrix) .report-signature{min-width:200px}
  body:not(.print-matrix) .feedback-paragraphs{font-size:11pt;line-height:1.5}
  body:not(.print-matrix) #feedback-report[hidden]{display:none!important}
  body:not(.print-matrix) #feedback-pending:not([hidden]){display:block!important}
@@ -106,7 +110,7 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
 <section class="panel2">
  <div class="toolbar">
   <div class="fields">
-    <label class="field">Schülerkürzel / Kennzeichen <input id="pupil" type="text" autocomplete="off" placeholder="z. B. A01 (optional)" maxlength="80"></label>
+    <label class="field">Name des Schülers / der Schülerin <input id="pupil" type="text" autocomplete="off" placeholder="Vor- und Nachname" maxlength="100"></label>
     <label class="field">Datum <input id="date" type="date"></label>
   </div>
   <div class="actions">
@@ -139,11 +143,15 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  <div id="feedback-pending" class="feedback-pending">Bitte bewerte alle zehn Kriterien. Anschließend erscheint hier die persönliche Rückmeldung.</div>
  <div id="feedback-report" hidden>
    <div class="report-header">
-     <div><div class="report-kicker">DEUTSCH · KLASSE 9</div><h3>Rückmeldung zur literarischen Erörterung</h3><div class="report-work">Julia Franck: <em>Streuselschnecke</em></div><div id="feedback-pupil" class="report-identity"></div></div>
-     <div class="report-grade"><span>Deine Note</span><strong id="feedback-grade">–</strong><small id="feedback-score"></small></div>
+     <div class="report-identity-row"><span class="report-label">Name:</span><strong id="feedback-pupil">________________________________</strong></div>
+     <div class="report-identity-row"><span class="report-label">Aufsatz:</span><strong class="report-work">Literarische Erörterung – <em>Streuselschnecke</em></strong></div>
    </div>
    <div id="feedback-paragraphs" class="feedback-paragraphs"></div>
    <p id="feedback-teacher-note" class="feedback-teacher-note" hidden></p>
+   <div class="report-bottom">
+      <div class="report-grade"><span>Note</span><strong id="feedback-grade">–</strong><small id="feedback-score"></small></div>
+      <div class="report-signature"><div class="signature-line"></div><span>Unterschrift / Kürzel der Lehrkraft</span></div>
+   </div>
  </div>
  <p class="feedback-hint">Die Formulierungen beruhen auf den vergebenen BE; sie können keine konkreten Textfehler erkennen. Ergänze deshalb bei Bedarf unten eine genaue Beobachtung aus dem Aufsatz. Der Zusatz wird auf dem Schülerblatt mitgedruckt.</p>
 </section>
@@ -360,10 +368,7 @@ function refreshStudentFeedback(){
  var points=data.reduce(function(sum,it){return sum+val[it.id];},0);
  var grade=scoreToGrade(points);
  var pupil=document.getElementById("pupil").value.trim();
- var date=document.getElementById("date").value;
- var nameLine=pupil?"Kennzeichen: "+pupil:"";
- if(date){var day=date.split("-");if(day.length===3)nameLine+=(nameLine?" · ":"")+"Datum: "+day[2]+"."+day[1]+"."+day[0];}
- document.getElementById("feedback-pupil").textContent=nameLine;
+ document.getElementById("feedback-pupil").textContent=pupil||"________________________________";
  document.getElementById("feedback-grade").textContent=String(grade);
  document.getElementById("feedback-score").textContent=points+" von 50 BE";
  var area=document.getElementById("feedback-paragraphs");
@@ -379,10 +384,11 @@ function copyReport(){
  var points=data.reduce(function(sum,it){return sum+val[it.id];},0);
  var id=document.getElementById("pupil").value.trim();
  var note=document.getElementById("comment").value.trim();
- return "Rückmeldung zur literarischen Erörterung – Julia Franck: Streuselschnecke\n"+
- (id?"Kennzeichen: "+id+"\n":"")+
- "Note: "+scoreToGrade(points)+" ("+points+"/50 BE)\n\n"+
- paragraphs.join("\n\n")+(note?"\n\nPersönlicher Hinweis:\n"+note:"");
+ return "Name: "+(id||"________________________________")+"\n"+
+ "Aufsatz: Literarische Erörterung – Streuselschnecke\n\n"+
+ paragraphs.join("\n\n")+(note?"\n\nPersönlicher Hinweis:\n"+note:"")+
+ "\n\nNote: "+scoreToGrade(points)+" ("+points+"/50 BE)"+
+ "\nUnterschrift / Kürzel der Lehrkraft: ______________________________";
 }
 
 function update(){
