@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/Planung/">
+<title>Bewertungsmatrix · Literarische Erörterung 9</title>
+<link rel="stylesheet" href="assets/site.css?v=kompakt">
+<style>
+:root{--blue:#205d9e;--ink:#21374a;--sub:#576c7d;--line:#d5dde6;--pale:#fbf9e3;--mark:#e3effb;--green:#1d6b5b}
+body{background:#f3f5f9;color:var(--ink);font:15px/1.48 system-ui,-apple-system,Segoe UI,sans-serif}
+.site-header{max-width:1660px;background:#fff}.site-header nav a[aria-current]{color:#145c94;font-weight:800}
+main{max-width:1660px;margin:auto;padding:20px 2.3% 70px}
+h1{font-size:clamp(1.65rem,2.1vw,2.1rem);margin:.35rem 0}.intro{color:var(--sub);max-width:900px}
+.crumbs{font-size:.87rem;color:var(--sub);margin:4px 0 14px}.crumbs a{color:var(--blue)}
+.panel2{background:white;border:1px solid var(--line);border-radius:11px;padding:17px 19px;margin:17px 0;box-shadow:0 2px 6px #18324908}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.fields{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+label.field{display:grid;gap:5px;font-weight:650;font-size:.85rem;color:var(--sub)}
+input[type=text],input[type=date],input[type=number],textarea{font:inherit;border:1px solid #becbd7;border-radius:6px;padding:9px 10px;background:white;color:var(--ink)}
+input[type=text]{min-width:250px}textarea{width:100%;min-height:75px;resize:vertical}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #aebfce;background:white;color:#1c4f7c;border-radius:7px;padding:9px 13px;font:inherit;font-weight:650;cursor:pointer;white-space:nowrap}
+.btn:hover,.btn:focus-visible{background:#ecf4fd;outline-color:var(--blue)}
+.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.primary:hover{background:#174d83}
+.overview{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:12px;margin:14px 0 10px}
+.metric{border:1px solid var(--line);border-radius:9px;background:#fff;padding:12px 16px}
+.metric .big{font-size:clamp(1.35rem,2vw,2rem);font-weight:780;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric .meta{font-size:.78rem;color:var(--sub);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.metric.grade{background:#ecf3fa;border-color:#accbe7}
+.grade.good{background:#e5f4ec;border-color:#91ccb4}.grade.warn{background:#fff5e3;border-color:#ebd4a0}
+.state{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:var(--sub);font-size:.88rem;margin:10px 0}
+.progress{height:7px;border-radius:20px;background:#e4ebf2;overflow:hidden;margin:5px 0 20px}.progress>div{height:100%;width:0;background:var(--blue);transition:width .15s}
+.section-head{background:#e9edf8;padding:12px 16px;border:1px solid #cbd4e4;border-radius:9px 9px 0 0;margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.section-head h2{margin:0;font-size:1.1rem}.section-head span{font-size:.86rem;color:#55657d}
+.matrix-scroll{overflow:auto;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px}
+.matrix{min-width:1080px;border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-size:.9rem}
+.matrix th,.matrix td{border:1px solid #d6dce4;padding:0;vertical-align:middle}
+.matrix thead th{padding:9px 0;background:#e8e8ec;text-align:center;font-size:.8rem}
+.matrix thead .criterion-col{width:300px;text-align:left;padding-left:13px}
+.matrix thead .score-col{width:65px}
+.matrix .criterion{padding:11px 12px;background:#fff;text-align:left}
+.matrix .criterion strong{display:block;font-size:.9rem}.matrix .criterion small{display:block;color:#637487;font-size:.76rem;margin-top:5px}
+.matrix .point{height:56px;background:#fffce6;text-align:center}
+.matrix .point.disabled{background:#f0f2f5;color:#aab2bd}
+.score-btn{width:100%;height:100%;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#55718a;font:inherit}
+.score-btn:hover,.score-btn:focus-visible{background:#e5f2ff;outline:2px solid #2d72b6;outline-offset:-2px}
+.score-btn .circle{width:17px;height:17px;border-radius:50%;border:1.8px solid #7e94a9;background:#fff;display:block}
+.score-btn .count{font-size:.74rem;line-height:1;color:#6b7680}
+.score-btn[aria-pressed=true]{background:#dcecff;color:#114f8f;font-weight:750}
+.score-btn[aria-pressed=true] .circle{border:5px solid #2177d4}
+.descriptor td{background:#fafbfd;padding:9px 11px 12px!important}
+.desc-grid{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:7px}
+.desc{border:1px solid #e0e5eb;border-radius:5px;background:#fff;padding:7px 8px;min-height:73px;font-size:.76rem;color:#566578;line-height:1.35}
+.desc b{display:block;color:#2b4660;font-size:.75rem;margin-bottom:4px}
+.desc.active{background:#e9f4ff;border:2px solid #3676ba;padding:6px 7px;color:#24374a}
+.desc-label{font-size:.76rem;color:#5d7180;margin:0 0 6px}
+.hide-descriptions .descriptor{display:none}
+td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:750;background:#f0f4fa}
+.settings summary{font-weight:700;cursor:pointer;user-select:none;color:#214f77}
+.settings p,.hint{color:var(--sub);font-size:.86rem;margin:.5rem 0}
+.thresholds{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thresholds label{display:grid;gap:4px;font-size:.8rem;color:var(--sub);font-weight:650}
+.thresholds input{width:78px}
+.note{padding:10px 12px;background:#f0f5f8;border-left:3px solid #7595ac;border-radius:4px;font-size:.85rem;color:#455d71;margin-top:12px}
+.grade-line{font-weight:700;margin:5px 0}
+@media(max-width:850px){.overview{grid-template-columns:repeat(2,minmax(120px,1fr))}.matrix{min-width:950px}.desc-grid{grid-template-columns:repeat(3,minmax(130px,1fr))}main{padding:16px 3% 60px}}
+@media(max-width:500px){.overview{gap:7px}.metric{padding:10px}.fields{width:100%}input[type=text]{min-width:0;width:100%}.fields .field{flex:1}.desc-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}
+@media print{body{background:white;color:black}.site-header,.crumbs,.actions,.settings,.hint,.state .no-print{display:none!important}main{max-width:100%;padding:0 8px}.panel2{box-shadow:none;padding:7px;border:0;margin:5px 0}.overview{grid-template-columns:repeat(4,1fr);margin:3px 0}.metric{padding:8px}.metric .big{font-size:16pt}.section-head{margin-top:11px;padding:7px}.matrix-scroll{overflow:visible}.matrix{min-width:0;font-size:8pt;table-layout:fixed}.matrix thead .criterion-col{width:24%}.matrix thead .score-col{width:7.6%}.matrix th,.matrix td{border-color:#aaa}.matrix .point{height:33px}.score-btn .circle{width:12px;height:12px}.score-btn[aria-pressed=true] .circle{border-width:4px}.score-btn .count{font-size:6pt}.matrix .criterion{padding:5px}.matrix .criterion small{font-size:6pt}.descriptor{display:none!important}.state{display:none}.progress{display:none}.field input,.field textarea{border:0;border-bottom:1px solid #999;padding:2px}}
+</style>
+</head>
+<body>
+<header class="site-header"><a class="brand" href="index.html">Planungsarchiv</a><nav class="nav"><a href="deutsch/index.html">Deutsch</a><a href="geschichte/index.html">Geschichte</a><a href="bewertungen/index.html" aria-current="page">Bewertungen</a></nav></header>
+<main>
+<div class="crumbs"><a href="index.html">Planung</a> / <a href="bewertungen/index.html">Bewertungen</a> / <a href="bewertungen/klassen/index.html">Klassen</a> / Literarische Erörterung 9</div>
+<h1>Bewertungsmatrix · Literarische Erörterung 9</h1>
+<p class="intro">Interaktive Bewertung zum Aufsatz über Julia Francks <em>Streuselschnecke</em>. Wähle pro Kriterium eine Punktzahl. Die Beschreibungen dienen als Orientierung; die Gesamtwertung folgt dem Raster mit 35 BE Inhalt und 15 BE Rechtschreibung/Grammatik.</p>
+<section class="panel2">
+ <div class="toolbar">
+  <div class="fields">
+    <label class="field">Schülerkürzel / Kennzeichen <input id="pupil" type="text" autocomplete="off" placeholder="z. B. A01 (optional)" maxlength="80"></label>
+    <label class="field">Datum <input id="date" type="date"></label>
+  </div>
+  <div class="actions">
+    <button class="btn" id="toggle-desc" type="button" aria-pressed="true">Beschreibungen ausblenden</button>
+    <button class="btn" id="reset" type="button">Neue Bewertung</button>
+    <button class="btn" id="csv" type="button">CSV exportieren</button>
+    <button class="btn primary" id="print" type="button">Drucken / PDF</button>
+  </div>
+ </div>
+ <div class="overview" aria-live="polite">
+  <div class="metric"><div class="meta">Inhalt · 70 %</div><div class="big" id="points-a">– / 35 BE</div></div>
+  <div class="metric"><div class="meta">Rechtschreibung / Grammatik · 30 %</div><div class="big" id="points-b">– / 15 BE</div></div>
+  <div class="metric"><div class="meta">Gesamt</div><div class="big" id="points-all">– / 50 BE</div><small id="percent">Noch nicht vollständig</small></div>
+  <div class="metric grade" id="grade-box"><div class="meta">Endnote</div><div class="big" id="grade">–</div><small id="grade-sub">Alle 10 Kriterien bewerten</small></div>
+ </div>
+ <div class="state"><span id="status">Noch 10 Kriterien offen.</span><span class="no-print">Punktefeld anklicken · erneuter Klick hebt die Auswahl auf</span></div>
+ <div class="progress"><div id="progress-value"></div></div>
+ <div class="note"><strong>Bewertungslogik:</strong> Die Kriterien aus dem schulischen Raster werden einzeln mit ihren maximalen BE bewertet. Erst nach allen zehn Wertungen erscheint eine Note. Der unten voreingestellte Notenschlüssel ist ein <strong>editierbarer Vorschlag</strong>, kein verbindlicher sächsischer Notenschlüssel. Kein Schülerdatensatz wird an einen Server gesendet.</div>
+</section>
+<div id="sections"></div>
+<section class="panel2 settings">
+ <details id="scale-settings">
+  <summary>Notenschlüssel anpassen</summary>
+  <p>Trage die Mindest-Prozentwerte für die Noten 1 bis 5 ein. Darunter gilt Note 6. Für die Endnote wird der prozentuale Anteil der erreichten 50 BE verwendet.</p>
+  <div class="thresholds" id="thresholds"></div>
+  <p id="scale-error" role="alert"></p>
+  <button class="btn" id="defaults" type="button">Vorschlagswerte wiederherstellen</button>
+ </details>
+</section>
+<section class="panel2">
+ <label class="field" for="comment">Individuelle Rückmeldung (optional)</label>
+ <textarea id="comment" placeholder="Stärken, nächster Lernschritt, Hinweise für die Überarbeitung ..."></textarea>
+ <p class="hint">Datenschutz: Schülerkürzel und Rückmeldungen bleiben in dieser geöffneten Browserseite. Sie werden nicht automatisch gespeichert. Bei Bedarf die Bewertung als CSV exportieren oder als PDF drucken.</p>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var data=[
+ {group:"A",id:"A1",title:"Problemorientierte Einleitung",max:3,short:"Textangaben, Hinführung und Streitfrage",desc:[
+  "Präzise Textangaben; geschickte Hinführung zur Spannung zwischen Nähe und Fremdheit; klare Streitfrage.",
+  "Korrekte Textangaben, passende Hinführung und erkennbare Problemstellung.",
+  "Im Wesentlichen richtige Einleitung; Streitfrage erkennbar, aber wenig zugespitzt.",
+  "Teilweise passende Einleitung; unklare oder sprunghafte Hinführung.",
+  "Unvollständige Einleitung mit deutlichen inhaltlichen oder formalen Mängeln.",
+  "Fehlende oder sachlich unbrauchbare Einleitung."
+ ]},
+ {group:"A",id:"A2",title:"Differenziertes Textverständnis",max:5,short:"Beziehung, Zeitverlauf, Krankheit und Abschied",desc:[
+  "Vielschichtiges, textnahes Verständnis der Vater-Tochter-Beziehung einschließlich Widersprüchen.",
+  "Sicheres Verständnis der wesentlichen Beziehungsmomente und ihrer Entwicklung.",
+  "Überwiegend zutreffende Erfassung; einzelne Aspekte bleiben undifferenziert.",
+  "Grundzüge stimmen; wichtige Stationen oder Spannungen fehlen.",
+  "Erhebliche Missverständnisse oder nur eine oberflächliche Inhaltswiedergabe.",
+  "Textbeziehung verkannt oder nicht erfasst."
+ ]},
+ {group:"A",id:"A3",title:"Literarische Deutung",max:5,short:"Ich-Erzählweise, Schlusswendung, Streuselschnecken",desc:[
+  "Erzählweise, Schlusswendung und zentrale Motive werden textnah und funktional gedeutet.",
+  "Schlüssige Deutung mehrerer Gestaltungsmittel in Bezug auf die Beziehung.",
+  "Wesentliche Gestaltungsmittel werden erkannt und überwiegend sinnvoll erklärt.",
+  "Einzelne Beobachtungen; Funktion für die Streitfrage bleibt häufig unklar.",
+  "Mittel nur benannt oder überwiegend falsch gedeutet.",
+  "Keine nachvollziehbare literarische Deutung."
+ ]},
+ {group:"A",id:"A4",title:"Argumentation und Abwägung",max:9,short:"Pro/Contra, Gewichtung, Sanduhr oder Ping-Pong",desc:[
+  "Stringente, vielschichtige Argumentation mit überzeugenden Gegenpositionen und Gewichtung.",
+  "Klar strukturierte Argumente beider Seiten; schlüssige Abwägung.",
+  "Tragfähige Argumentation und erkennbare Gegenposition, teils schematisch.",
+  "Einzelne begründete Argumente; wenig Gewichtung oder deutliche Brüche.",
+  "Überwiegend Behauptungen, Wiederholungen oder kaum echte Gegenargumente.",
+  "Keine zusammenhängende Argumentation zur Streitfrage."
+ ]},
+ {group:"A",id:"A5",title:"Textbelege und argumentative Rückbindung",max:7,short:"Zitieren, Belege deuten, Schlussfolgerungen",desc:[
+  "Präzise ausgewählte, korrekt nachgewiesene Belege; differenzierte Deutung und Rückbindung.",
+  "Passende, überwiegend korrekte Belege mit klarer Deutung und Rückbindung.",
+  "Mehrere passende Belege; Deutung und Rückbindung meist nachvollziehbar.",
+  "Vereinzelte Belege; häufig paraphrasierend oder ohne argumentative Funktion.",
+  "Belege ungenau, falsch oder kaum ausgewertet.",
+  "Keine tragfähigen Textbelege bzw. kein Textbezug."
+ ]},
+ {group:"A",id:"A6",title:"Differenziertes Schlussurteil",max:4,short:"Position, Abwägung, Bezug zur Frage",desc:[
+  "Eigenständiges, überzeugend gewichtetes Urteil mit reflektierter Unterscheidung von Nähe und Fremdheit.",
+  "Klares, differenziertes Schlussurteil auf der Grundlage der Argumentation.",
+  "Nachvollziehbares Urteil mit Bezug auf zentrale Argumente.",
+  "Einseitiges oder knapp begründetes Urteil; bloße Zusammenfassung teilweise.",
+  "Wenig nachvollziehbares, widersprüchliches oder ungestütztes Urteil.",
+  "Kein Schlussurteil bzw. kein Bezug zur Streitfrage."
+ ]},
+ {group:"A",id:"A7",title:"Aufbau und Gedankenführung",max:2,short:"Einleitung – Hauptteil – Schluss, Übergänge",desc:[
+  "Klarer dreiteiliger Aufbau mit sehr schlüssigen Übergängen und durchgehendem roten Faden.",
+  "Weitgehend klarer Aufbau und überwiegend gute Übergänge.",
+  "Grundstruktur vorhanden; Gedankenführung meist nachvollziehbar.",
+  "Teilweise sprunghaft; Gliederung nur ansatzweise erkennbar.",
+  "Unklare Ordnung und deutliche gedankliche Brüche.",
+  "Keine erkennbare Struktur."
+ ]},
+ {group:"B",id:"B1",title:"Rechtschreibung",max:6,short:"Wortschreibung, Groß-/Klein-, Getrennt-/Zusammenschreibung",desc:[
+  "Weitgehend fehlerfreie Orthografie; sehr sichere Wort- und Regelschreibung.",
+  "Vereinzelte Fehler ohne Beeinträchtigung der Lesbarkeit.",
+  "Mehrere Fehler, insgesamt aber überwiegend sichere Rechtschreibung.",
+  "Häufigere Rechtschreibfehler und erkennbare Regelschwächen.",
+  "Sehr viele oder gravierende Rechtschreibfehler.",
+  "Massive Fehlerdichte; Orthografie stark beeinträchtigt."
+ ]},
+ {group:"B",id:"B2",title:"Zeichensetzung",max:3,short:"Komma, Satzschlusszeichen, Zitatzzeichen",desc:[
+  "Sehr sichere Komma- und Zeichensetzung, auch bei Zitaten.",
+  "Wenige, unsystematische Interpunktionsfehler.",
+  "Überwiegend richtige Zeichensetzung mit einzelnen Regelunsicherheiten.",
+  "Wiederkehrende Komma- oder Satzzeichenfehler.",
+  "Häufige, teilweise sinnentstellende Zeichensetzungsfehler.",
+  "Zeichensetzung weitgehend nicht regelgerecht."
+ ]},
+ {group:"B",id:"B3",title:"Grammatik",max:6,short:"Satzbau, Tempus, Kasus, Kongruenz, Satzanschlüsse",desc:[
+  "Sehr sichere Grammatik; differenzierte, korrekte und gut verknüpfte Satzstrukturen.",
+  "Weitgehend korrekte Grammatik; wenige, geringe Ungenauigkeiten.",
+  "Meist richtige Formen und Satzkonstruktionen; einige auffällige Fehler.",
+  "Mehrere wiederkehrende grammatische Fehler, Verständlichkeit noch gegeben.",
+  "Viele schwerwiegende Satzbau- und Formenfehler; Verständlichkeit beeinträchtigt.",
+  "Grammatische Regeln weitgehend verfehlt."
+ ]}
+];
+var levels=["Sehr gut","Gut","Befriedigend","Ausreichend","Mangelhaft","Ungenügend"];
+var val={};var maxA=35,maxB=15;var defaults=[92,81,67,50,30];var scale=defaults.slice();
+try{var stored=JSON.parse(localStorage.getItem("lit9-grade-scale"));if(validScale(stored))scale=stored;}catch(e){}
+function validScale(a){return Array.isArray(a)&&a.length===5&&a.every(function(x){return Number.isFinite(x)&&x>=0&&x<=100;})&&a.every(function(x,i){return i===0||x<a[i-1];});}
+function tag(name,cl,text){var n=document.createElement(name);if(cl)n.className=cl;if(text!==undefined)n.textContent=text;return n;}
+function levelFor(p){if(p>=.92)return 0;if(p>=.81)return 1;if(p>=.67)return 2;if(p>=.50)return 3;if(p>=.30)return 4;return 5;}
+function scoreToGrade(p){for(var i=0;i<5;i++){if(p>=scale[i])return i+1;}return 6;}
+function render(){
+ var host=document.getElementById("sections");host.textContent="";
+ ["A","B"].forEach(function(group){
+  var arr=data.filter(function(x){return x.group===group;});
+  var head=tag("div","section-head");head.appendChild(tag("h2","",group==="A"?"A · Inhalt und Argumentation":"B · Rechtschreibung und Grammatik"));
+  head.appendChild(tag("span","",group==="A"?"35 BE · 70 %":"15 BE · 30 %"));host.appendChild(head);
+  var wrap=tag("div","matrix-scroll");var table=tag("table","matrix");
+  table.setAttribute("aria-label",group==="A"?"Bewertungsmatrix Inhalt":"Bewertungsmatrix Rechtschreibung und Grammatik");
+  var thead=tag("thead");var hdr=tag("tr");hdr.appendChild(tag("th","criterion-col","Bewertungskriterium"));
+  for(var p=9;p>=0;p--){hdr.appendChild(tag("th","score-col",String(p)));}
+  thead.appendChild(hdr);table.appendChild(thead);
+  var tbody=tag("tbody");
+  arr.forEach(function(item){
+   var tr=tag("tr");var title=tag("td","criterion");title.appendChild(tag("strong","",item.id+" · "+item.title));title.appendChild(tag("small","",item.short+" · max. "+item.max+" BE"));tr.appendChild(title);
+   for(var k=9;k>=0;k--){
+    var td=tag("td","point"+(k>item.max?" disabled":""));
+    if(k<=item.max){
+     var btn=tag("button","score-btn");btn.type="button";btn.setAttribute("aria-pressed",String(val[item.id]===k));
+     btn.setAttribute("aria-label",item.title+": "+k+" von "+item.max+" BE");
+     btn.appendChild(tag("span","circle"));btn.appendChild(tag("span","count",String(k)));
+     (function(id,points){btn.addEventListener("click",function(){if(val[id]===points)delete val[id];else val[id]=points;render();update();});})(item.id,k);
+     td.appendChild(btn);
+    }else td.textContent="—";
+    tr.appendChild(td);
+   }
+   tbody.appendChild(tr);
+   var descTr=tag("tr","descriptor");var descTd=tag("td");descTd.colSpan=11;
+   descTd.appendChild(tag("p","desc-label","Leistungsbeschreibungen · die aktive Stufe ist markiert"));
+   var grid=tag("div","desc-grid");
+   var active=val[item.id]===undefined?-1:levelFor(val[item.id]/item.max);
+   item.desc.forEach(function(d,i){var cell=tag("div","desc"+(active===i?" active":""));cell.appendChild(tag("b","",levels[i]));cell.appendChild(document.createTextNode(d));grid.appendChild(cell);});
+   descTd.appendChild(grid);descTr.appendChild(descTd);tbody.appendChild(descTr);
+  });
+  var summary=tag("tr");var sumcell=tag("td","sum",group==="A"?"Zwischensumme Inhalt (max. 35 BE)":"Zwischensumme Sprache (max. 15 BE)");sumcell.colSpan=11;sumcell.id="subtotal-"+group;summary.appendChild(sumcell);tbody.appendChild(summary);
+  table.appendChild(tbody);wrap.appendChild(table);host.appendChild(wrap);
+ });
+ if(!document.getElementById("toggle-desc").getAttribute("aria-pressed")||document.getElementById("toggle-desc").getAttribute("aria-pressed")==="false")host.classList.add("hide-descriptions");
+}
+function update(){
+ var a=0,b=0,na=0,nb=0;
+ data.forEach(function(it){if(Object.prototype.hasOwnProperty.call(val,it.id)){if(it.group==="A"){a+=val[it.id];na++;}else{b+=val[it.id];nb++;}}});
+ var total=a+b,n=na+nb,done=n===data.length,pct=total/50*100;
+ document.getElementById("points-a").textContent=na===7?a+" / 35 BE":a+" / 35 BE · "+na+"/7";
+ document.getElementById("points-b").textContent=nb===3?b+" / 15 BE":b+" / 15 BE · "+nb+"/3";
+ document.getElementById("points-all").textContent=total+" / 50 BE";
+ document.getElementById("percent").textContent=done?pct.toLocaleString("de-DE",{maximumFractionDigits:1})+" %":"Vorläufig · "+n+"/10 bewertet";
+ document.getElementById("subtotal-A").textContent="Zwischensumme Inhalt: "+a+" / 35 BE · "+na+"/7 Kriterien";
+ document.getElementById("subtotal-B").textContent="Zwischensumme Sprache: "+b+" / 15 BE · "+nb+"/3 Kriterien";
+ document.getElementById("status").textContent=done?"Alle zehn Kriterien bewertet – Note berechnet.":"Noch "+(10-n)+" von 10 Kriterien offen. Unbewertete Kriterien zählen nicht als 0 BE.";
+ document.getElementById("progress-value").style.width=(n*10)+"%";
+ var g=done?scoreToGrade(pct):null;
+ document.getElementById("grade").textContent=done?String(g):"–";
+ document.getElementById("grade-sub").textContent=done?("Gesamtleistung: "+pct.toFixed(1).replace(".",",")+" %"):"Erst nach 10 Bewertungen";
+ document.getElementById("grade-box").className="metric grade"+(done?(g<=2?" good":g>=5?" warn":""):"");
+}
+function renderScale(){
+ var box=document.getElementById("thresholds");box.textContent="";
+ scale.forEach(function(v,i){
+  var label=tag("label","", "Note "+(i+1)+" ab (%)");
+  var input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="1";input.value=String(v);input.dataset.index=String(i);
+  input.addEventListener("change",function(){
+   var next=Array.prototype.map.call(box.querySelectorAll("input"),function(x){return Number(x.value);});
+   if(!validScale(next)){document.getElementById("scale-error").textContent="Bitte streng absteigende Prozentgrenzen zwischen 0 und 100 eingeben.";return;}
+   document.getElementById("scale-error").textContent="";
+   scale=next;try{localStorage.setItem("lit9-grade-scale",JSON.stringify(scale));}catch(e){}
+   update();
+  });
+  label.appendChild(input);box.appendChild(label);
+ });
+}
+document.getElementById("date").value=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
+document.getElementById("toggle-desc").addEventListener("click",function(){
+ var visible=this.getAttribute("aria-pressed")!=="true";
+ this.setAttribute("aria-pressed",String(visible));
+ this.textContent=visible?"Beschreibungen ausblenden":"Beschreibungen einblenden";
+ document.getElementById("sections").classList.toggle("hide-descriptions",!visible);
+});
+document.getElementById("reset").addEventListener("click",function(){
+ if(!confirm("Alle Punktwertungen und Notizen zurücksetzen?"))return;
+ val={};document.getElementById("pupil").value="";document.getElementById("comment").value="";render();update();
+});
+document.getElementById("defaults").addEventListener("click",function(){
+ scale=defaults.slice();try{localStorage.setItem("lit9-grade-scale",JSON.stringify(scale));}catch(e){}
+ document.getElementById("scale-error").textContent="";renderScale();update();
+});
+document.getElementById("print").addEventListener("click",function(){window.print();});
+document.getElementById("csv").addEventListener("click",function(){
+ var n=data.filter(function(x){return val[x.id]!==undefined;}).length;
+ var total=data.reduce(function(s,x){return s+(val[x.id]===undefined?0:val[x.id]);},0);
+ var percentage=n===10?total/50*100:null;
+ var lines=[["Schülerkürzel",document.getElementById("pupil").value],["Datum",document.getElementById("date").value],["Aufsatz","Streuselschnecke – Literarische Erörterung 9"],["Kriterium","Erreichte BE","Maximale BE"]];
+ data.forEach(function(x){lines.push([x.id+" "+x.title,val[x.id]===undefined?"":String(val[x.id]),String(x.max)]);});
+ var a=data.filter(function(x){return x.group==="A";}).reduce(function(s,x){return s+(val[x.id]||0);},0);
+ var b=total-a;
+ lines.push(["Inhalt",String(a),"35"],["Rechtschreibung / Grammatik",String(b),"15"],["Gesamt",n===10?String(total):"unvollständig","50"],["Prozent",percentage===null?"":percentage.toFixed(1).replace(".",",")+" %",""],["Note",percentage===null?"":String(scoreToGrade(percentage)),""]);
+ lines.push(["Notengrenzen 1–5",scale.join(" / "),""]);
+ lines.push(["Rückmeldung",document.getElementById("comment").value,""]);
+ var q=function(x){return '"'+String(x===undefined?"":x).replace(/"/g,'""')+'"';};
+ var content="\uFEFF"+lines.map(function(row){return row.map(q).join(";");}).join("\r\n");
+ var blob=new Blob([content],{type:"text/csv;charset=utf-8;"});var href=URL.createObjectURL(blob);var aLink=document.createElement("a");aLink.href=href;aLink.download="Bewertung_Literarische_Eroerterung_9.csv";document.body.appendChild(aLink);aLink.click();aLink.remove();setTimeout(function(){URL.revokeObjectURL(href);},1000);
+});
+renderScale();render();update();
+})();
+</script>
+</body>
+</html>
