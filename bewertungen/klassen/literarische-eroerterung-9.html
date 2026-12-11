@@ -69,7 +69,9 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
 .feedback-heading h2{margin:0 0 4px;font-size:1.28rem}
 .feedback-hint{color:#607386;font-size:.84rem;margin:6px 0 14px}
 .feedback-pending{border:1px dashed #b3c6d6;padding:14px;border-radius:8px;color:#526c82;background:#f8fbfd}
-.report-header{display:grid;gap:6px;margin:12px 0 18px;padding-bottom:12px;border-bottom:1px solid #d6e0e9}
+.report-header{display:flex;align-items:center;gap:26px;margin:10px 0 22px;padding-bottom:17px;border-bottom:1px solid #d6e0e9}
+.report-logo{display:block;width:104px;height:auto;flex-shrink:0;object-fit:contain}
+.report-head-text{display:grid;gap:8px;min-width:0}
 .report-identity-row{display:flex;align-items:baseline;gap:13px;font-size:1.04rem;line-height:1.55}
 .report-label{font-weight:650;min-width:70px;color:#3b4e60}
 .report-identity-row strong{font-weight:620}
@@ -89,7 +91,7 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  body:not(.print-matrix) #student-feedback{display:block!important;margin:0!important;padding:5mm 1mm!important;border:0!important;box-shadow:none!important}
  body:not(.print-matrix) #student-feedback .feedback-heading,body:not(.print-matrix) #student-feedback .feedback-actions,body:not(.print-matrix) #student-feedback .feedback-hint,body:not(.print-matrix) #feedback-pending{display:none!important}
  body:not(.print-matrix) #feedback-report{display:block!important}
- body:not(.print-matrix) .report-header{margin-top:0} body:not(.print-matrix) .report-grade strong{color:#c01624!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} body:not(.print-matrix) .report-bottom{margin-top:18mm} body:not(.print-matrix) .report-signature{min-width:200px}
+ body:not(.print-matrix) .report-header{margin-top:0} body:not(.print-matrix) .report-logo{width:29mm;height:auto} body:not(.print-matrix) .report-grade strong{color:#c01624!important;-webkit-print-color-adjust:exact;print-color-adjust:exact} body:not(.print-matrix) .report-bottom{margin-top:18mm} body:not(.print-matrix) .report-signature{min-width:200px}
  body:not(.print-matrix) .feedback-paragraphs{font-size:11pt;line-height:1.5}
  body:not(.print-matrix) #feedback-report[hidden]{display:none!important}
  body:not(.print-matrix) #feedback-pending:not([hidden]){display:block!important}
@@ -143,13 +145,16 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  <div id="feedback-pending" class="feedback-pending">Bitte bewerte alle zehn Kriterien. Anschließend erscheint hier die persönliche Rückmeldung.</div>
  <div id="feedback-report" hidden>
    <div class="report-header">
-     <div class="report-identity-row"><span class="report-label">Name:</span><strong id="feedback-pupil">________________________________</strong></div>
-     <div class="report-identity-row"><span class="report-label">Aufsatz:</span><strong class="report-work">Literarische Erörterung – <em>Streuselschnecke</em></strong></div>
+     <img class="report-logo" alt="Logo Gymnasium Dresden-Pieschen" src="data:image/png;base64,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">
+     <div class="report-head-text">
+       <div class="report-identity-row"><span class="report-label">Name:</span><strong id="feedback-pupil">________________________________</strong></div>
+       <div class="report-identity-row"><span class="report-label">Aufsatz:</span><strong class="report-work">Literarische Erörterung – <em>Streuselschnecke</em></strong></div>
+     </div>
    </div>
    <div id="feedback-paragraphs" class="feedback-paragraphs"></div>
    <p id="feedback-teacher-note" class="feedback-teacher-note" hidden></p>
    <div class="report-bottom">
-      <div class="report-grade"><span>Note</span><strong id="feedback-grade">–</strong><small id="feedback-score"></small></div>
+      <div class="report-grade"><span>Note</span><strong id="feedback-grade">–</strong></div>
       <div class="report-signature"><div class="signature-line"></div><span>Unterschrift / Kürzel der Lehrkraft</span></div>
    </div>
  </div>
@@ -370,7 +375,7 @@ function refreshStudentFeedback(){
  var pupil=document.getElementById("pupil").value.trim();
  document.getElementById("feedback-pupil").textContent=pupil||"________________________________";
  document.getElementById("feedback-grade").textContent=String(grade);
- document.getElementById("feedback-score").textContent=points+" von 50 BE";
+ 
  var area=document.getElementById("feedback-paragraphs");
  area.textContent="";
  paragraphs.forEach(function(text){area.appendChild(tag("p","",text));});
@@ -387,7 +392,7 @@ function copyReport(){
  return "Name: "+(id||"________________________________")+"\n"+
  "Aufsatz: Literarische Erörterung – Streuselschnecke\n\n"+
  paragraphs.join("\n\n")+(note?"\n\nPersönlicher Hinweis:\n"+note:"")+
- "\n\nNote: "+scoreToGrade(points)+" ("+points+"/50 BE)"+
+ "\n\nNote: "+scoreToGrade(points)+
  "\nUnterschrift / Kürzel der Lehrkraft: ______________________________";
 }
 
