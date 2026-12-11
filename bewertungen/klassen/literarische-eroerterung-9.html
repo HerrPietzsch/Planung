@@ -87,6 +87,8 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  body:not(.print-matrix) #feedback-report{display:block!important}
  body:not(.print-matrix) .report-header{margin-top:0}
  body:not(.print-matrix) .feedback-paragraphs{font-size:11pt;line-height:1.5}
+ body:not(.print-matrix) #feedback-report[hidden]{display:none!important}
+ body:not(.print-matrix) #feedback-pending:not([hidden]){display:block!important}
  body.print-matrix #student-feedback{display:none!important}
 }
 
@@ -110,6 +112,7 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
   <div class="actions">
     <button class="btn" id="toggle-desc" type="button" aria-pressed="true">Beschreibungen ausblenden</button>
     <button class="btn" id="reset" type="button">Neue Bewertung</button>
+    <button class="btn" id="jump-feedback" type="button">Schülertext ansehen</button>
     <button class="btn" id="csv" type="button">CSV exportieren</button>
     <button class="btn" id="print-matrix" type="button">Lehrermatrix drucken</button>
     <button class="btn primary" id="print" type="button" disabled>Schülerrückmeldung drucken / PDF</button>
@@ -411,6 +414,7 @@ document.getElementById("reset").addEventListener("click",function(){
  if(!confirm("Alle Punktwertungen und Notizen zurücksetzen?"))return;
  val={};document.getElementById("pupil").value="";document.getElementById("comment").value="";render();update();
 });
+document.getElementById("jump-feedback").addEventListener("click",function(){document.getElementById("student-feedback").scrollIntoView({behavior:"smooth",block:"start"});});
 document.getElementById("print").addEventListener("click",function(){
  if(!feedbackText())return;
  document.body.classList.remove("print-matrix");window.print();
@@ -444,7 +448,8 @@ document.getElementById("csv").addEventListener("click",function(){
  var b=total-a;
  lines.push(["Inhalt",String(a),"35"],["Rechtschreibung / Grammatik",String(b),"15"],["Gesamt",n===10?String(total):"unvollständig","50"],["Prozent",percentage===null?"":percentage.toFixed(1).replace(".",",")+" %",""],["Note",percentage===null?"":String(scoreToGrade(total)),""]);
  lines.push(["Verbindliche Notengrenzen 1–5 (BE)","46,5 / 40 / 30 / 22,5 / 12,5","Gymnasium Dresden-Pieschen, GLK 13.08.2026"]);
- lines.push(["Rückmeldung",document.getElementById("comment").value,""]);
+ lines.push(["Automatische Schülerrückmeldung",n===10?feedbackText().join(" "):"Noch nicht vollständig bewertet",""]); 
+ lines.push(["Konkreter Hinweis der Lehrkraft",document.getElementById("comment").value,""]);
  var q=function(x){return '"'+String(x===undefined?"":x).replace(/"/g,'""')+'"';};
  var content="\uFEFF"+lines.map(function(row){return row.map(q).join(";");}).join("\r\n");
  var blob=new Blob([content],{type:"text/csv;charset=utf-8;"});var href=URL.createObjectURL(blob);var aLink=document.createElement("a");aLink.href=href;aLink.download="Bewertung_Literarische_Eroerterung_9.csv";document.body.appendChild(aLink);aLink.click();aLink.remove();setTimeout(function(){URL.revokeObjectURL(href);},1000);
