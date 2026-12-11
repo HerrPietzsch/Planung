@@ -96,16 +96,27 @@ td.sum{text-align:right;font-size:.82rem;padding:8px 13px!important;font-weight:
  </div>
  <div class="state"><span id="status">Noch 10 Kriterien offen.</span><span class="no-print">Punktefeld anklicken · erneuter Klick hebt die Auswahl auf</span></div>
  <div class="progress"><div id="progress-value"></div></div>
- <div class="note"><strong>Bewertungslogik:</strong> Die Kriterien aus dem schulischen Raster werden einzeln mit ihren maximalen BE bewertet. Erst nach allen zehn Wertungen erscheint eine Note. Der unten voreingestellte Notenschlüssel ist ein <strong>editierbarer Vorschlag</strong>, kein verbindlicher sächsischer Notenschlüssel. Kein Schülerdatensatz wird an einen Server gesendet.</div>
+ <div class="note"><strong>Bewertungslogik:</strong> Die Kriterien aus dem schulischen Raster werden einzeln mit ihren maximalen BE bewertet. Erst nach allen zehn Wertungen erscheint eine Note. Die Note wird nach der <strong>verbindlichen Punktetabelle für die Klassen 5 bis 10 des Gymnasiums Dresden-Pieschen (GLK-Beschluss vom 13.08.2026)</strong> berechnet. Kein Schülerdatensatz wird an einen Server gesendet.</div>
 </section>
 <div id="sections"></div>
 <section class="panel2 settings">
- <details id="scale-settings">
-  <summary>Notenschlüssel anpassen</summary>
-  <p>Trage die Mindest-Prozentwerte für die Noten 1 bis 5 ein. Darunter gilt Note 6. Für die Endnote wird der prozentuale Anteil der erreichten 50 BE verwendet.</p>
-  <div class="thresholds" id="thresholds"></div>
-  <p id="scale-error" role="alert"></p>
-  <button class="btn" id="defaults" type="button">Vorschlagswerte wiederherstellen</button>
+ <details id="scale-settings" open>
+  <summary>Verbindlicher Notenschlüssel · Klassen 5 bis 10</summary>
+  <p>Gymnasium Dresden-Pieschen · Punktetabelle Sekundarstufe I · GLK-Beschluss vom 13.08.2026. Bei <strong>50 Gesamt-BE</strong> gelten folgende Notengrenzen. Da hier ganze BE vergeben werden, sind die praktisch erreichbaren Mindestpunkte rechts angegeben.</p>
+  <div class="table-wrap">
+   <table aria-label="Verbindlicher Notenschlüssel für 50 BE">
+    <thead><tr><th>Note</th><th>Mindestanteil</th><th>Grenzwert laut Tabelle</th><th>Bei ganzen BE</th></tr></thead>
+    <tbody>
+     <tr><td>1</td><td>93 %</td><td>46,5 BE</td><td>ab 47 BE</td></tr>
+     <tr><td>2</td><td>80 %</td><td>40,0 BE</td><td>ab 40 BE</td></tr>
+     <tr><td>3</td><td>60 %</td><td>30,0 BE</td><td>ab 30 BE</td></tr>
+     <tr><td>4</td><td>45 %</td><td>22,5 BE</td><td>ab 23 BE</td></tr>
+     <tr><td>5</td><td>25 %</td><td>12,5 BE</td><td>ab 13 BE</td></tr>
+     <tr><td>6</td><td>unter 25 %</td><td>unter 12,5 BE</td><td>0–12 BE</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p>Der Schlüssel ist verbindlich hinterlegt und wird nicht durch ältere, im Browser gespeicherte Einstellungen überschrieben.</p>
  </details>
 </section>
 <section class="panel2">
@@ -200,12 +211,12 @@ var data=[
  ]}
 ];
 var levels=["Sehr gut","Gut","Befriedigend","Ausreichend","Mangelhaft","Ungenügend"];
-var val={};var maxA=35,maxB=15;var defaults=[92,81,67,50,30];var scale=defaults.slice();
-try{var stored=JSON.parse(localStorage.getItem("lit9-grade-scale"));if(validScale(stored))scale=stored;}catch(e){}
-function validScale(a){return Array.isArray(a)&&a.length===5&&a.every(function(x){return Number.isFinite(x)&&x>=0&&x<=100;})&&a.every(function(x,i){return i===0||x<a[i-1];});}
+var val={};var maxA=35,maxB=15;
+// Verbindliche 50-BE-Grenzen, Beschluss GLK Gymnasium Dresden-Pieschen 13.08.2026.
+var noteGrenzen=[46.5,40,30,22.5,12.5];
 function tag(name,cl,text){var n=document.createElement(name);if(cl)n.className=cl;if(text!==undefined)n.textContent=text;return n;}
-function levelFor(p){if(p>=.92)return 0;if(p>=.81)return 1;if(p>=.67)return 2;if(p>=.50)return 3;if(p>=.30)return 4;return 5;}
-function scoreToGrade(p){for(var i=0;i<5;i++){if(p>=scale[i])return i+1;}return 6;}
+function levelFor(p){if(p>=.93)return 0;if(p>=.80)return 1;if(p>=.60)return 2;if(p>=.45)return 3;if(p>=.25)return 4;return 5;}
+function scoreToGrade(erreichteBE){for(var i=0;i<5;i++){if(erreichteBE>=noteGrenzen[i])return i+1;}return 6;}
 function render(){
  var host=document.getElementById("sections");host.textContent="";
  ["A","B"].forEach(function(group){
@@ -256,25 +267,10 @@ function update(){
  document.getElementById("subtotal-B").textContent="Zwischensumme Sprache: "+b+" / 15 BE · "+nb+"/3 Kriterien";
  document.getElementById("status").textContent=done?"Alle zehn Kriterien bewertet – Note berechnet.":"Noch "+(10-n)+" von 10 Kriterien offen. Unbewertete Kriterien zählen nicht als 0 BE.";
  document.getElementById("progress-value").style.width=(n*10)+"%";
- var g=done?scoreToGrade(pct):null;
+ var g=done?scoreToGrade(total):null;
  document.getElementById("grade").textContent=done?String(g):"–";
  document.getElementById("grade-sub").textContent=done?("Gesamtleistung: "+pct.toFixed(1).replace(".",",")+" %"):"Erst nach 10 Bewertungen";
  document.getElementById("grade-box").className="metric grade"+(done?(g<=2?" good":g>=5?" warn":""):"");
-}
-function renderScale(){
- var box=document.getElementById("thresholds");box.textContent="";
- scale.forEach(function(v,i){
-  var label=tag("label","", "Note "+(i+1)+" ab (%)");
-  var input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="1";input.value=String(v);input.dataset.index=String(i);
-  input.addEventListener("change",function(){
-   var next=Array.prototype.map.call(box.querySelectorAll("input"),function(x){return Number(x.value);});
-   if(!validScale(next)){document.getElementById("scale-error").textContent="Bitte streng absteigende Prozentgrenzen zwischen 0 und 100 eingeben.";return;}
-   document.getElementById("scale-error").textContent="";
-   scale=next;try{localStorage.setItem("lit9-grade-scale",JSON.stringify(scale));}catch(e){}
-   update();
-  });
-  label.appendChild(input);box.appendChild(label);
- });
 }
 document.getElementById("date").value=(function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 document.getElementById("toggle-desc").addEventListener("click",function(){
@@ -287,10 +283,6 @@ document.getElementById("reset").addEventListener("click",function(){
  if(!confirm("Alle Punktwertungen und Notizen zurücksetzen?"))return;
  val={};document.getElementById("pupil").value="";document.getElementById("comment").value="";render();update();
 });
-document.getElementById("defaults").addEventListener("click",function(){
- scale=defaults.slice();try{localStorage.setItem("lit9-grade-scale",JSON.stringify(scale));}catch(e){}
- document.getElementById("scale-error").textContent="";renderScale();update();
-});
 document.getElementById("print").addEventListener("click",function(){window.print();});
 document.getElementById("csv").addEventListener("click",function(){
  var n=data.filter(function(x){return val[x.id]!==undefined;}).length;
@@ -300,14 +292,14 @@ document.getElementById("csv").addEventListener("click",function(){
  data.forEach(function(x){lines.push([x.id+" "+x.title,val[x.id]===undefined?"":String(val[x.id]),String(x.max)]);});
  var a=data.filter(function(x){return x.group==="A";}).reduce(function(s,x){return s+(val[x.id]||0);},0);
  var b=total-a;
- lines.push(["Inhalt",String(a),"35"],["Rechtschreibung / Grammatik",String(b),"15"],["Gesamt",n===10?String(total):"unvollständig","50"],["Prozent",percentage===null?"":percentage.toFixed(1).replace(".",",")+" %",""],["Note",percentage===null?"":String(scoreToGrade(percentage)),""]);
- lines.push(["Notengrenzen 1–5",scale.join(" / "),""]);
+ lines.push(["Inhalt",String(a),"35"],["Rechtschreibung / Grammatik",String(b),"15"],["Gesamt",n===10?String(total):"unvollständig","50"],["Prozent",percentage===null?"":percentage.toFixed(1).replace(".",",")+" %",""],["Note",percentage===null?"":String(scoreToGrade(total)),""]);
+ lines.push(["Verbindliche Notengrenzen 1–5 (BE)","46,5 / 40 / 30 / 22,5 / 12,5","Gymnasium Dresden-Pieschen, GLK 13.08.2026"]);
  lines.push(["Rückmeldung",document.getElementById("comment").value,""]);
  var q=function(x){return '"'+String(x===undefined?"":x).replace(/"/g,'""')+'"';};
  var content="\uFEFF"+lines.map(function(row){return row.map(q).join(";");}).join("\r\n");
  var blob=new Blob([content],{type:"text/csv;charset=utf-8;"});var href=URL.createObjectURL(blob);var aLink=document.createElement("a");aLink.href=href;aLink.download="Bewertung_Literarische_Eroerterung_9.csv";document.body.appendChild(aLink);aLink.click();aLink.remove();setTimeout(function(){URL.revokeObjectURL(href);},1000);
 });
-renderScale();render();update();
+render();update();
 })();
 </script>
 </body>
