@@ -13,6 +13,10 @@ body{background:#f3f5f9;color:var(--ink);font:15px/1.5 system-ui,-apple-system,S
 main{max-width:1450px;margin:auto;padding:20px 3% 70px}
 h1{font-size:clamp(1.7rem,2.4vw,2.3rem);margin:.35rem 0}.intro{color:var(--sub);max-width:940px;font-size:1.04rem}
 .crumbs{font-size:.87rem;color:var(--sub);margin:4px 0 14px}.crumbs a{color:var(--blue)}
+.page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:22px}
+.page-title>div{min-width:0}
+.school-logo{display:block;width:205px;max-width:28%;height:auto;object-fit:contain}
+@media(max-width:700px){.page-title{align-items:flex-start;gap:12px}.school-logo{width:150px;max-width:36%}}
 .panel{background:#fff;border:1px solid var(--line);border-radius:11px;padding:17px 19px;margin:17px 0;box-shadow:0 2px 6px #18324908}
 .panel h2{margin:0 0 9px;font-size:1.2rem}
 .info{background:#eaf2f8;border-left:4px solid #477496;border-radius:6px;padding:12px 15px;margin:16px 0;color:#344d63}
@@ -51,7 +55,10 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
   .site-header,.crumbs,.actions,.source-toggle,.scale,.no-print{display:none!important}
   main{width:auto;max-width:none;margin:0;padding:0}
   h1{font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
-  .intro{font-size:8pt;line-height:1.25;margin:0 0 3mm;max-width:none}
+  .page-title{display:flex;align-items:flex-start;justify-content:space-between;gap:5mm;margin:0 0 2mm}
+  .page-title>div{flex:1;min-width:0}
+  .school-logo{width:40mm;max-width:40mm;max-height:18mm;object-fit:contain;object-position:top right}
+  .intro{font-size:8pt;line-height:1.25;margin:0 0 1mm;max-width:none}
   .info{display:none}
   .panel{border:0;border-radius:0;padding:0;margin:0 0 3mm;box-shadow:none}
   .toprow{align-items:end;gap:8mm}
@@ -81,8 +88,9 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 <header class="site-header"><a class="brand" href="index.html">Planungsarchiv</a><nav class="nav"><a href="deutsch/index.html">Deutsch</a><a href="geschichte/index.html">Geschichte</a><a href="bewertungen/index.html" aria-current="page">Bewertungen</a></nav></header>
 <main>
 <div class="crumbs"><a href="index.html">Planung</a> / <a href="bewertungen/index.html">Bewertungen</a> / <a href="bewertungen/klassen/index.html">Klassen</a> / Lernvideo Deutsch 7</div>
-<h1>Bewertungsraster · Lernvideo Deutsch 7</h1>
-<p class="intro">Bewertet wird nicht die technische Perfektion, sondern wie gut du aus dem Sachtext eine verständliche Erklärung machst. Die Kriterien und ihre Gewichtung sind hier offengelegt.</p>
+<div class="page-title"><div><h1>Bewertungsraster · Lernvideo Deutsch 7</h1>
+<p class="intro">Bewertet wird nicht die technische Perfektion, sondern wie gut du aus dem Sachtext eine verständliche Erklärung machst. Die Kriterien und ihre Gewichtung sind hier offengelegt.</p></div>
+<img class="school-logo" src="https://gymnasium-pieschen.de/wp-content/uploads/2020/11/cropped-Logo_single_GDP_vers_1-scaled-2.jpg" alt="Logo des Gymnasiums Dresden-Pieschen"></div>
 <div class="info"><strong>So wird bewertet:</strong> Für jedes Kriterium werden 0 bis maximal so viele Bewertungseinheiten (BE) vergeben, wie angegeben. Die volle Punktzahl gibt es, wenn die beschriebene Leistung vollständig erfüllt ist. Zwischenpunkte zeigen, wie weit das Kriterium erreicht wurde. Insgesamt sind 30 BE möglich.</div>
 
 <section class="panel">
