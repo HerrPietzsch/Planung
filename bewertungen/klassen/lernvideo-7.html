@@ -45,7 +45,36 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 .note{font-size:.85rem;color:var(--sub)}
 @media(max-width:780px){.cards{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}}
 @media(max-width:500px){main{padding:15px 4% 55px}.panel{padding:13px}.summary{grid-template-columns:1fr}input[type=text]{min-width:0;width:100%}}
-@media print{body{background:#fff;font-size:10pt}.site-header,.actions,.source-toggle,.scale,.no-print{display:none!important}main{max-width:100%;padding:0}.panel,.criterion{box-shadow:none;break-inside:avoid}.cards{grid-template-columns:1fr 1fr}.criterion{padding:10px}.score{display:none}.source{border-style:solid}}
+@page{size:A4 portrait;margin:9mm}
+@media print{
+  html,body{width:auto!important;background:#fff!important;color:#21374a;font-size:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .site-header,.crumbs,.actions,.source-toggle,.scale,.no-print{display:none!important}
+  main{width:auto;max-width:none;margin:0;padding:0}
+  h1{font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
+  .intro{font-size:8pt;line-height:1.25;margin:0 0 3mm;max-width:none}
+  .info{display:none}
+  .panel{border:0;border-radius:0;padding:0;margin:0 0 3mm;box-shadow:none}
+  .toprow{align-items:end;gap:8mm}
+  label{font-size:8pt;flex:1}
+  input[type=text]{width:100%;min-width:0;border:0;border-bottom:1px solid #71808e;border-radius:0;padding:2px 0;background:transparent;color:#21374a}
+  .note{display:none}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm}
+  .criterion{padding:2.5mm;border-radius:2mm;box-shadow:none;border:.35mm solid #d5dde6;break-inside:avoid;page-break-inside:avoid}
+  .criterion h2{font-size:8.1pt;line-height:1.15;margin:0 0 1.5mm;gap:2mm}
+  .max{font-size:7pt;padding:1px 5px}
+  .criterion .full{font-size:7.2pt;line-height:1.25;padding:1.5mm 2mm;margin:0;background:#f4f7fa}
+  .criterion .full strong{display:inline;margin-right:2px}
+  .print-score{display:block;margin:1.5mm 0 0;font-size:7.3pt;font-weight:750;color:#205d9e}
+  .source{border-style:solid}
+  .source .note{display:none}
+  .summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm}
+  .summary h2{font-size:10pt;margin:0 0 1.5mm}
+  .metric{padding:2mm 3mm}
+  .metric small{font-size:6.5pt}
+  .metric strong{font-size:11pt;margin-top:1mm}
+  #progress{height:2mm;margin:2mm 0}
+  #status{display:block;font-size:7pt;margin:1mm 0 0}
+}
 </style>
 </head>
 <body>
@@ -108,6 +137,10 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
  const source=cards.find(c=>c.dataset.id==="c6");
  let sourceEnabled=false;
  cards.forEach(card=>{
+   const printScore=document.createElement("p");
+   printScore.className="print-score";
+   printScore.setAttribute("aria-hidden","true");
+   card.appendChild(printScore);
    const scale=card.querySelector(".scale");
    const max=Number(card.dataset.max);
    for(let p=0;p<=max;p++){
@@ -127,6 +160,12 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
  function render(){
    cards.forEach(card=>{
      const id=card.dataset.id;
+     const printScore=card.querySelector(".print-score");
+     if(printScore){
+       if(Object.prototype.hasOwnProperty.call(values,id)) printScore.textContent="Erreicht: "+values[id]+" / "+card.dataset.max+" BE";
+       else if(id==="c6"&&!sourceEnabled) printScore.textContent="Erreicht: offen / "+card.dataset.max+" BE";
+       else printScore.textContent="Erreicht: ____ / "+card.dataset.max+" BE";
+     }
      [...card.querySelectorAll(".score")].forEach(b=>{
        const selected=Object.prototype.hasOwnProperty.call(values,id)&&Number(b.textContent)===values[id];
        b.setAttribute("aria-pressed",String(selected));
