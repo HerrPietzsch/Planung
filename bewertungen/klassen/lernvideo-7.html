@@ -50,6 +50,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 @media(max-width:780px){.cards{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}}
 @media(max-width:500px){main{padding:15px 4% 55px}.panel{padding:13px}.summary{grid-template-columns:1fr}input[type=text]{min-width:0;width:100%}}
 @page{size:A4 portrait;margin:9mm}
+.print-signoff{display:none}
 @media print{
   html,body{width:auto!important;background:#fff!important;color:#21374a;font-size:8pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .site-header,.crumbs,.actions,.source-toggle,.scale,.no-print{display:none!important}
@@ -57,7 +58,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
   h1{font-size:15pt;line-height:1.15;margin:0 0 1.5mm}
   .page-title{display:flex;align-items:flex-start;justify-content:space-between;gap:5mm;margin:0 0 2mm}
   .page-title>div{flex:1;min-width:0}
-  .school-logo{width:40mm;max-width:40mm;max-height:18mm;object-fit:contain;object-position:top right}
+  .school-logo{display:block!important;visibility:visible!important;width:40mm;max-width:40mm;max-height:18mm;height:auto;object-fit:contain;object-position:top right;break-inside:avoid}
   .intro{font-size:8pt;line-height:1.25;margin:0 0 1mm;max-width:none}
   .info{display:none}
   .panel{border:0;border-radius:0;padding:0;margin:0 0 3mm;box-shadow:none}
@@ -81,6 +82,11 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
   .metric strong{font-size:11pt;margin-top:1mm}
   #progress{height:2mm;margin:2mm 0}
   #status{display:block;font-size:7pt;margin:1mm 0 0}
+  .print-signoff{display:grid;grid-template-columns:32mm 1fr;gap:8mm;align-items:end;border-top:.3mm solid #d5dde6;padding-top:2.5mm;margin-top:3mm;break-inside:avoid;page-break-inside:avoid}
+  .print-grade{display:flex;align-items:end;gap:3mm;color:#b32632;font-size:12pt;font-weight:800}
+  .print-grade b{display:inline-block;min-width:19mm;height:6mm;border-bottom:.4mm solid #b32632}
+  .print-initial{display:flex;align-items:end;gap:3mm;color:#21374a;font-size:8pt;font-weight:700}
+  .print-initial i{display:block;height:6mm;flex:1;border-bottom:.3mm solid #71808e}
 }
 </style>
 </head>
@@ -90,7 +96,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 <div class="crumbs"><a href="index.html">Planung</a> / <a href="bewertungen/index.html">Bewertungen</a> / <a href="bewertungen/klassen/index.html">Klassen</a> / Lernvideo Deutsch 7</div>
 <div class="page-title"><div><h1>Bewertungsraster · Lernvideo Deutsch 7</h1>
 <p class="intro">Bewertet wird nicht die technische Perfektion, sondern wie gut du aus dem Sachtext eine verständliche Erklärung machst. Die Kriterien und ihre Gewichtung sind hier offengelegt.</p></div>
-<img class="school-logo" src="https://gymnasium-pieschen.de/wp-content/uploads/2020/11/cropped-Logo_single_GDP_vers_1-scaled-2.jpg" alt="Logo des Gymnasiums Dresden-Pieschen"></div>
+<img class="school-logo" src="https://gymnasium-pieschen.de/wp-content/uploads/2020/11/cropped-Logo_single_GDP_vers_1-scaled-2.jpg" alt="Logo des Gymnasiums Dresden-Pieschen" loading="eager" decoding="sync"></div>
 <div class="info"><strong>So wird bewertet:</strong> Für jedes Kriterium werden 0 bis maximal so viele Bewertungseinheiten (BE) vergeben, wie angegeben. Die volle Punktzahl gibt es, wenn die beschriebene Leistung vollständig erfüllt ist. Zwischenpunkte zeigen, wie weit das Kriterium erreicht wurde. Insgesamt sind 30 BE möglich.</div>
 
 <section class="panel">
@@ -137,6 +143,10 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 <div id="progress"><div></div></div>
 <p id="status" class="note">Wähle für jedes Kriterium eine Punktzahl. Die Quellen bleiben zunächst unberücksichtigt.</p>
 </section>
+<div class="print-signoff" aria-label="Notenfeld und Kürzel">
+  <div class="print-grade"><span>NOTE</span><b aria-label="Note eintragen"></b></div>
+  <div class="print-initial"><span>Kürzel</span><i aria-label="Zeile für das Kürzel"></i></div>
+</div>
 </main>
 <script>
 (function(){
@@ -203,7 +213,18 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
    const btn=document.getElementById("enable-source");btn.disabled=false;btn.textContent="Quellenkriterium zur Bewertung freigeben";
    render();
  });
- document.getElementById("print").addEventListener("click",()=>window.print());
+ document.getElementById("print").addEventListener("click",async()=>{
+   const img=document.querySelector(".school-logo");
+   if(img&&!img.complete){
+     await new Promise(resolve=>{
+       img.addEventListener("load",resolve,{once:true});
+       img.addEventListener("error",resolve,{once:true});
+       setTimeout(resolve,2500);
+     });
+   }
+   if(img&&img.complete&&img.naturalWidth){try{await img.decode()}catch(e){}}
+   window.print();
+ });
  render();
 })();
 </script>
