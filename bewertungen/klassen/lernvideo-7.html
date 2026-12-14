@@ -40,10 +40,11 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 .score[aria-pressed=true]{background:#dcecff;border:2px solid #3676ba;color:#174e83;padding:6px 7px}
 .source .score:disabled{opacity:.42;cursor:not-allowed;background:#f4f4f4}
 .source-toggle{margin-top:12px}
-.summary{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .metric{border:1px solid var(--line);border-radius:8px;padding:12px 15px;background:#fff}
 .metric small{display:block;font-size:.75rem;color:var(--sub);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .metric strong{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums;margin-top:3px}
+.grade-metric strong{color:#b32632}
 #progress{height:8px;background:#e5ebf0;border-radius:9px;margin:12px 0 5px;overflow:hidden}
 #progress>div{height:100%;width:0;background:var(--blue);transition:width .15s}
 .note{font-size:.85rem;color:var(--sub)}
@@ -75,7 +76,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
   .print-score{display:block;margin:1.5mm 0 0;font-size:7.3pt;font-weight:750;color:#205d9e}
   .source{border-style:solid}
   .source .note{display:none}
-  .summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm}
+  .summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm}
   .summary h2{font-size:10pt;margin:0 0 1.5mm}
   .metric{padding:2mm 3mm}
   .metric small{font-size:6.5pt}
@@ -84,7 +85,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
   #status{display:block;font-size:7pt;margin:1mm 0 0}
   .print-signoff{display:grid;grid-template-columns:32mm 1fr;gap:8mm;align-items:end;border-top:.3mm solid #d5dde6;padding-top:2.5mm;margin-top:3mm;break-inside:avoid;page-break-inside:avoid}
   .print-grade{display:flex;align-items:end;gap:3mm;color:#b32632;font-size:12pt;font-weight:800}
-  .print-grade b{display:inline-block;min-width:19mm;height:6mm;border-bottom:.4mm solid #b32632}
+  .print-grade b{display:flex;align-items:flex-end;justify-content:center;min-width:19mm;height:6mm;border-bottom:.4mm solid #b32632}
   .print-initial{display:flex;align-items:end;gap:3mm;color:#21374a;font-size:8pt;font-weight:700}
   .print-initial i{display:block;height:6mm;flex:1;border-bottom:.3mm solid #71808e}
 }
@@ -139,7 +140,7 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
 
 <section class="panel" aria-live="polite">
 <h2>Zwischenstand</h2>
-<div class="summary"><div class="metric"><small>Erreichte Punkte</small><strong id="earned">0 BE</strong></div><div class="metric"><small>Maximal bewertete Punkte</small><strong id="possible">0 BE</strong></div><div class="metric"><small>Bewertete Kriterien</small><strong id="count">0 / 7</strong></div></div>
+<div class="summary"><div class="metric"><small>Erreichte Punkte</small><strong id="earned">0 BE</strong></div><div class="metric"><small>Maximal bewertete Punkte</small><strong id="possible">0 BE</strong></div><div class="metric"><small>Bewertete Kriterien</small><strong id="count">0 / 7</strong></div><div class="metric grade-metric"><small>Note</small><strong id="grade">—</strong></div></div>
 <div id="progress"><div></div></div>
 <p id="status" class="note">Wähle für jedes Kriterium eine Punktzahl. Die Quellen bleiben zunächst unberücksichtigt.</p>
 </section>
@@ -175,6 +176,14 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
      scale.appendChild(b);
    }
  });
+ function gradeFor(ratio){
+   if(ratio>=0.93)return 1;
+   if(ratio>=0.80)return 2;
+   if(ratio>=0.60)return 3;
+   if(ratio>=0.45)return 4;
+   if(ratio>=0.25)return 5;
+   return 6;
+ }
  function render(){
    cards.forEach(card=>{
      const id=card.dataset.id;
@@ -192,12 +201,17 @@ button.primary{background:var(--blue);color:white;border-color:var(--blue)}
    const rated=cards.filter(c=>Object.prototype.hasOwnProperty.call(values,c.dataset.id));
    const earned=rated.reduce((s,c)=>s+values[c.dataset.id],0);
    const max=rated.reduce((s,c)=>s+Number(c.dataset.max),0);
+   const grade=rated.length===7?gradeFor(earned/30):null;
+   document.getElementById("grade").textContent=grade===null?"—":String(grade);
+   const printedGrade=document.querySelector(".print-grade b");
+   printedGrade.textContent=grade===null?"":String(grade);
+   printedGrade.setAttribute("aria-label",grade===null?"Notenfeld; wird nach vollständiger Bewertung berechnet":"Berechnete Note "+grade);
    document.getElementById("earned").textContent=earned+" BE";
    document.getElementById("possible").textContent=max+" BE";
    document.getElementById("count").textContent=rated.length+" / 7";
    document.querySelector("#progress div").style.width=(rated.length/7*100)+"%";
    const status=document.getElementById("status");
-   if(rated.length===7){status.textContent="Alle Kriterien bewertet: "+earned+" / 30 BE.";}
+   if(rated.length===7){status.textContent="Alle Kriterien bewertet: "+earned+" / 30 BE. Note: "+grade+".";}
    else if(rated.length===6&&!sourceEnabled){status.textContent="Vorläufig: "+earned+" / 28 BE. Das Quellenkriterium ist noch offen.";}
    else{status.textContent="Zwischenstand: "+earned+" / "+max+" BE bei "+rated.length+" von 7 bewerteten Kriterien.";}
  }
